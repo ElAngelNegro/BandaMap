@@ -32,19 +32,16 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material.icons.filled.Settings
 import com.example.bandamap.ui.theme.BandaMapTheme
 import com.example.bandamap.ui.theme.BloodRed
 import com.example.bandamap.ui.theme.BoneWhite
 
 @Composable
 fun InicioScreen(
-    onCerrarSesion: () -> Unit,
-    onSettings: () -> Unit
+    onCerrarSesion: () -> Unit
 ) {
-    com.example.bandamap.components.FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_6) {
         Scaffold(
-            containerColor = Color.Transparent
+            containerColor = Color.Black
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -54,7 +51,7 @@ fun InicioScreen(
                     .padding(horizontal = 20.dp, vertical = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                HeroTitulo(onSettings = onSettings)
+                HeroTitulo()
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -94,38 +91,24 @@ fun InicioScreen(
 }
 
 @Composable
-private fun HeroTitulo(onSettings: () -> Unit) {
+private fun HeroTitulo() {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Surface(
+            shape = RoundedCornerShape(6.dp),
+            color = BloodRed.copy(alpha = 0.35f),
+            border = BorderStroke(1.dp, BloodRed.copy(alpha = 0.7f))
         ) {
-            Surface(
-                shape = RoundedCornerShape(6.dp),
-                color = BloodRed.copy(alpha = 0.35f),
-                border = BorderStroke(1.dp, BloodRed.copy(alpha = 0.7f))
-            ) {
-                Text(
-                    text = "MÚSICA EN VIVO · CHILE",
-                    color = BoneWhite,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 2.sp,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                )
-            }
-
-            androidx.compose.material3.IconButton(onClick = onSettings) {
-                androidx.compose.material3.Icon(
-                    imageVector = androidx.compose.material.icons.Icons.Default.Settings,
-                    contentDescription = "Ajustes de cuenta",
-                    tint = BoneWhite
-                )
-            }
+            Text(
+                text = "MÚSICA EN VIVO · CHILE",
+                color = BoneWhite,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp,
+                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+            )
         }
 
         Row(
@@ -182,15 +165,13 @@ private fun TocataCard(banda: String, fecha: String, lugar: String) {
         }
     }
 }
-}
 
 @Preview(showBackground = true)
 @Composable
 private fun InicioScreenPreview() {
     BandaMapTheme(darkTheme = true) {
         InicioScreen(
-            onCerrarSesion = {},
-            onSettings = {}
+            onCerrarSesion = {}
         )
     }
 }
