@@ -186,7 +186,6 @@ private fun TocataCard(banda: String, fecha: String, lugar: String) {
         }
     }
 }
-}
 
 @Preview(showBackground = true)
 @Composable
