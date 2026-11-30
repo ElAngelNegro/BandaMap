@@ -136,6 +136,21 @@ fun AppNavigation() {
             )
         }
 
+        composable(Rutas.SETTINGS) {
+            SettingsScreen(
+                currentUsername = "Usuario Local",
+                currentEmail = "usuario@gmail.com",
+                userRole = "OYENTE",
+                onVolver = { navController.popBackStack() },
+                onCerrarSesion = {
+                    authViewModel.cerrarSesion()
+                    navController.navigate(Rutas.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable(Rutas.FAVORITOS) {
             FavoritosScreen(
                 viewModel = viewModel(factory = BandaMapViewModelFactory(

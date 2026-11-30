@@ -42,8 +42,9 @@ fun InicioScreen(
     onCerrarSesion: () -> Unit,
     onSettings: () -> Unit
 ) {
+    com.example.bandamap.components.FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_6) {
         Scaffold(
-            containerColor = Color.Black
+            containerColor = Color.Transparent
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -180,6 +181,7 @@ private fun TocataCard(banda: String, fecha: String, lugar: String) {
             Text(lugar, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }
     }
+}
 }
 
 @Preview(showBackground = true)
