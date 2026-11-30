@@ -10,6 +10,8 @@ object Rutas {
     const val CONVOCATORIAS = "convocatorias"
     const val NUEVA_CONVOCATORIA = "nueva_convocatoria"
     const val FAVORITOS = "favoritos"
+    const val ROLE_SELECTION = "role_selection"
+    const val SETTINGS = "settings"
 
     fun detalle(bandaId: Int) = "detalle/$bandaId"
 }

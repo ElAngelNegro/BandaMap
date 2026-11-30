@@ -20,6 +20,8 @@ import com.example.bandamap.screens.LoginScreen
 import com.example.bandamap.screens.NuevaConvocatoriaScreen
 import com.example.bandamap.screens.RegistrarScreen
 import com.example.bandamap.screens.RegistroScreen
+import com.example.bandamap.screens.RoleSelectionScreen
+import com.example.bandamap.screens.SettingsScreen
 import com.example.bandamap.viewmodel.AuthViewModel
 import com.example.bandamap.viewmodel.BandaMapViewModelFactory
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -101,11 +103,22 @@ fun AppNavigation() {
             RegistroScreen(
                 viewModel = authViewModel,
                 onRegistroExitoso = {
-                    navController.navigate(Rutas.INICIO) {
+                    navController.navigate(Rutas.ROLE_SELECTION) {
                         popUpTo(0) { inclusive = true }
                     }
                 },
                 onVolver = { navController.popBackStack() }
+            )
+        }
+
+        composable(Rutas.ROLE_SELECTION) {
+            RoleSelectionScreen(
+                onRoleSelected = { _ -> 
+                    // TODO: Guardar rol seleccionado en ViewModel
+                    navController.navigate(Rutas.INICIO) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         }
 
@@ -116,6 +129,9 @@ fun AppNavigation() {
                     navController.navigate(Rutas.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
+                },
+                onSettings = {
+                    navController.navigate(Rutas.SETTINGS)
                 }
             )
         }
