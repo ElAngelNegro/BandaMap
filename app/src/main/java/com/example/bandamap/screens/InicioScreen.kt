@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,6 +31,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.bandamap.components.FondoFijo
 import com.example.bandamap.ui.theme.BandaMapTheme
 import com.example.bandamap.ui.theme.BloodRed
 import com.example.bandamap.ui.theme.BoneWhite
@@ -40,8 +40,9 @@ import com.example.bandamap.ui.theme.BoneWhite
 fun InicioScreen(
     onCerrarSesion: () -> Unit
 ) {
+    FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_6) {
         Scaffold(
-            containerColor = Color.Black
+            containerColor = Color.Transparent
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -88,6 +89,7 @@ fun InicioScreen(
                 }
             }
         }
+    }
 }
 
 @Composable

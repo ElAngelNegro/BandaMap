@@ -129,9 +129,6 @@ fun AppNavigation() {
                     navController.navigate(Rutas.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
-                },
-                onSettings = {
-                    navController.navigate(Rutas.SETTINGS)
                 }
             )
         }
@@ -139,7 +136,7 @@ fun AppNavigation() {
         composable(Rutas.SETTINGS) {
             SettingsScreen(
                 currentUsername = "Usuario Local",
-                currentEmail = "usuario@gmail.com",
+                currentEmail = authViewModel.correoUsuario(),
                 userRole = "OYENTE",
                 onVolver = { navController.popBackStack() },
                 onCerrarSesion = {
