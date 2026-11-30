@@ -32,10 +32,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.bandamap.components.FondoCarrusel
 import com.example.bandamap.ui.theme.BandaMapTheme
-import com.example.bandamap.ui.theme.RedLight
-import com.example.bandamap.ui.theme.RedPrimary
+import com.example.bandamap.ui.theme.BloodRed
+import com.example.bandamap.ui.theme.BoneWhite
 
 @Composable
 fun InicioScreen(
@@ -99,12 +98,12 @@ private fun HeroTitulo() {
     ) {
         Surface(
             shape = RoundedCornerShape(6.dp),
-            color = RedPrimary.copy(alpha = 0.35f),
-            border = BorderStroke(1.dp, RedLight.copy(alpha = 0.7f))
+            color = BloodRed.copy(alpha = 0.35f),
+            border = BorderStroke(1.dp, BloodRed.copy(alpha = 0.7f))
         ) {
             Text(
                 text = "MÚSICA EN VIVO · CHILE",
-                color = RedLight,
+                color = BoneWhite,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
@@ -119,7 +118,7 @@ private fun HeroTitulo() {
                 text = buildAnnotatedString {
                     withStyle(
                         style = SpanStyle(
-                            color = Color.White,
+                            color = BoneWhite,
                             fontWeight = FontWeight.Black,
                             fontSize = 44.sp,
                             letterSpacing = 2.sp
@@ -129,7 +128,7 @@ private fun HeroTitulo() {
                     }
                     withStyle(
                         style = SpanStyle(
-                            color = RedLight,
+                            color = BloodRed,
                             fontWeight = FontWeight.Black,
                             fontSize = 44.sp,
                             letterSpacing = 2.sp
