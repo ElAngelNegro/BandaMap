@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,17 +31,18 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.bandamap.components.FondoCarrusel
+import com.example.bandamap.components.FondoFijo
 import com.example.bandamap.ui.theme.BandaMapTheme
-import com.example.bandamap.ui.theme.RedLight
-import com.example.bandamap.ui.theme.RedPrimary
+import com.example.bandamap.ui.theme.BloodRed
+import com.example.bandamap.ui.theme.BoneWhite
 
 @Composable
 fun InicioScreen(
     onCerrarSesion: () -> Unit
 ) {
+    FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_6) {
         Scaffold(
-            containerColor = Color.Black
+            containerColor = Color.Transparent
         ) { padding ->
             Column(
                 modifier = Modifier
@@ -89,6 +89,7 @@ fun InicioScreen(
                 }
             }
         }
+    }
 }
 
 @Composable
@@ -99,12 +100,12 @@ private fun HeroTitulo() {
     ) {
         Surface(
             shape = RoundedCornerShape(6.dp),
-            color = RedPrimary.copy(alpha = 0.35f),
-            border = BorderStroke(1.dp, RedLight.copy(alpha = 0.7f))
+            color = BloodRed.copy(alpha = 0.35f),
+            border = BorderStroke(1.dp, BloodRed.copy(alpha = 0.7f))
         ) {
             Text(
                 text = "MÚSICA EN VIVO · CHILE",
-                color = RedLight,
+                color = BoneWhite,
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 letterSpacing = 2.sp,
@@ -119,7 +120,7 @@ private fun HeroTitulo() {
                 text = buildAnnotatedString {
                     withStyle(
                         style = SpanStyle(
-                            color = Color.White,
+                            color = BoneWhite,
                             fontWeight = FontWeight.Black,
                             fontSize = 44.sp,
                             letterSpacing = 2.sp
@@ -129,7 +130,7 @@ private fun HeroTitulo() {
                     }
                     withStyle(
                         style = SpanStyle(
-                            color = RedLight,
+                            color = BloodRed,
                             fontWeight = FontWeight.Black,
                             fontSize = 44.sp,
                             letterSpacing = 2.sp
