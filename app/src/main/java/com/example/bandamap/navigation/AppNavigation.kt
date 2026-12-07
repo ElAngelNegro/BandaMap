@@ -20,7 +20,6 @@ import com.example.bandamap.screens.LoginScreen
 import com.example.bandamap.screens.NuevaConvocatoriaScreen
 import com.example.bandamap.screens.RegistrarScreen
 import com.example.bandamap.screens.RegistroScreen
-import com.example.bandamap.screens.RoleSelectionScreen
 import com.example.bandamap.screens.SettingsScreen
 import com.example.bandamap.viewmodel.AuthViewModel
 import com.example.bandamap.viewmodel.BandaMapViewModelFactory
@@ -105,28 +104,18 @@ fun AppNavigation() {
             )
         }
 
-        composable(Rutas.REGISTRO_USUARIO) {
-            RegistroScreen(
-                viewModel = authViewModel,
-                onRegistroExitoso = {
-                    navController.navigate(Rutas.ROLE_SELECTION) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                },
-                onVolver = { navController.popBackStack() }
-            )
-        }
-
-        composable(Rutas.ROLE_SELECTION) {
-            RoleSelectionScreen(
-                onRoleSelected = { _ -> 
-                    // TODO: Guardar rol seleccionado en ViewModel
-                    navController.navigate(Rutas.INICIO) {
-                        popUpTo(0) { inclusive = true }
-                    }
-                }
-            )
-        }
+            composable(Rutas.REGISTRO_USUARIO) {
+                RegistroScreen(
+                    viewModel = authViewModel,
+                    onRegistroExitoso = {
+                        // Todos parten como Oyente; los perfiles se activan desde Perfil
+                        navController.navigate(Rutas.INICIO) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    },
+                    onVolver = { navController.popBackStack() }
+                )
+            }
 
         composable(Rutas.INICIO) {
             InicioScreen(
