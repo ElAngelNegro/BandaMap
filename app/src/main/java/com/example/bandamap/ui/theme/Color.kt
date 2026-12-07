@@ -2,14 +2,16 @@ package com.example.bandamap.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-val RedPrimary = Color(0xFFD32F2F)
-val RedDark = Color(0xFF9A0007)
-val RedLight = Color(0xFFFF6659)
+// 60% — Fondos y Superficies
+val InkBackground = Color(0xFF0B0B0D)       // Negro profundo anti-fatiga OLED
+val AsphaltSurface = Color(0xFF16161A)      // Contenedores / Tarjetas
+val AsphaltCard = Color(0xFF222228)         // Tarjetas elevadas
+val SteelBorder = Color(0xFF32323A)         // Divisores e inputs industriales
 
-val DarkBackground = Color(0xFF121212)
-val DarkSurface = Color(0xFF1E1E1E)
-val DarkSurfaceVariant = Color(0xFF2C2C2C)
+// 30% — Tipografía y Contraste
+val BoneWhite = Color(0xFFF2EFE9)           // Texto principal (Papel envejecido / Zine)
+val AshGray = Color(0xFFA0A0AB)             // Texto secundario / Metadatos
 
-val LightBackground = Color(0xFFF5F5F5)
-val LightSurface = Color(0xFFFFFFFF)
-val LightSurfaceVariant = Color(0xFFE0E0E0)
+// 10% — Acento de Acción y Alerta
+val BloodRed = Color(0xFFD91E2A)            // Botones primarios, alertas y destacados
+val BloodRedHover = Color(0xFFE62E3D)

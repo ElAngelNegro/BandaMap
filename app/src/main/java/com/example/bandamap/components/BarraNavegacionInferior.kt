@@ -5,6 +5,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -24,13 +25,15 @@ sealed class DestinoNavegacion(
     object Bandas : DestinoNavegacion(Rutas.BANDAS, "Bandas", Icons.AutoMirrored.Filled.List)
     object Convocatorias : DestinoNavegacion(Rutas.CONVOCATORIAS, "Convoc.", Icons.Default.Notifications)
     object Favoritos : DestinoNavegacion(Rutas.FAVORITOS, "Favoritos", Icons.Default.Favorite)
+    object Perfil : DestinoNavegacion(Rutas.SETTINGS, "Perfil", Icons.Default.Person)
 }
 
 val destinosPrincipales = listOf(
     DestinoNavegacion.Inicio,
     DestinoNavegacion.Bandas,
     DestinoNavegacion.Convocatorias,
-    DestinoNavegacion.Favoritos
+    DestinoNavegacion.Favoritos,
+    DestinoNavegacion.Perfil
 )
 
 @Composable
