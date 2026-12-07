@@ -42,6 +42,14 @@ dependencies {
     // Firebase Authentication (correo y contraseña)
     implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
     implementation("com.google.firebase:firebase-auth")
+    // Cloud Firestore (base de datos en la nube) - Hito 3
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
+    // API externa MusicBrainz (Retrofit + Gson) - Hito 3
+    implementation("com.squareup.retrofit2:retrofit:2.11.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
+    // GPS (ubicación) - Hito 3
+    implementation("com.google.android.gms:play-services-location:21.3.0")
     // Room (base de datos local SQLite)
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
