@@ -27,6 +27,7 @@ Las bandas independientes tienen dificultades para difundir su material de forma
 | **Hardware: GPS** | Botón **"Usar mi ubicación actual"** en el formulario (Fused Location Provider). Obtiene latitud y longitud y las guarda en la convocatoria. Maneja permiso rechazado y ubicación desactivada sin cerrar la app. |
 | **Flujo integrado** | Al publicar una convocatoria, el productor agrega las **bandas confirmadas** buscándolas en **Deezer** (API), registra la **ubicación del local** con el **GPS** (hardware) y todo se guarda en **un solo documento de Firestore**. Luego, cualquier usuario puede abrir **"Cómo llegar"** en Google Maps. |
 | **Arquitectura** | Pantallas → ViewModel (`StateFlow` con el estado de la UI) → Repository → Firestore / Deezer / GPS / Room. Las pantallas nunca consultan los datos directamente. |
+| **Perfiles (cuenta + perfiles)** | Cada cuenta parte como **Oyente**. Desde la pestaña **Perfil** se activan los perfiles **Banda** y **Productor** y se elige con cuál usar la app (**"Usando como"**). Solo el Productor publica convocatorias y solo la Banda postula. Se guarda en el documento privado `usuarios/{uid}`. |
 | **Room** | Se mantiene para el catálogo local de bandas y favoritos (no reemplaza a Firestore). |
 
 ### Ejemplo de documento en Firestore (flujo integrado)
@@ -56,6 +57,7 @@ app/src/main/java/com/example/bandamap/
 │   ├── ConvocatoriaRepository.kt → Cloud Firestore (CRUD, tiempo real, postular)
 │   ├── DeezerRepository.kt       → API externa de Deezer
 │   ├── UbicacionRepository.kt    → GPS (permisos, ubicación activada)
+│   ├── PerfilRepository.kt       → perfiles del usuario en Firestore (usuarios/{uid})
 │   ├── BandaRepository.kt        → Room (bandas y favoritos)
 │   └── AppDatabase.kt / BandaDao.kt
 ├── network/
@@ -123,13 +125,14 @@ Elegir un emulador o un dispositivo Android y presionar **Run**.
 ## Guía rápida para la demo
 
 1. **Login** con una cuenta de prueba y navegación por las pestañas.
-2. **Convocatorias → botón +**: completar el formulario.
-3. **Agregar banda (Deezer)**: buscar "Dewok" → aparece con foto → **Agregar** (consulta real a la API).
-4. **Usar mi ubicación actual**: se muestran latitud y longitud (GPS).
-5. **Publicar** y mostrar el documento en la consola de Firestore (`bandasConfirmadas` + `latitud`/`longitud`).
-6. **Editar** con el lápiz y **eliminar** con el basurero (solo aparecen en las convocatorias propias).
-7. **Cerrar la app y volver a abrirla**: las convocatorias siguen ahí (persistencia en la nube).
-8. **Errores controlados** (al menos uno):
+2. **Perfil → activar Productor** (queda "Usando como Productor").
+3. **Convocatorias → botón +**: completar el formulario.
+4. **Agregar banda (Deezer)**: buscar "Dewok" → aparece con foto → **Agregar** (consulta real a la API).
+5. **Usar mi ubicación actual**: se muestran latitud y longitud (GPS).
+6. **Publicar** y mostrar el documento en la consola de Firestore (`bandasConfirmadas` + `latitud`/`longitud`).
+7. **Editar** con el lápiz y **eliminar** con el basurero (solo aparecen en las convocatorias propias).
+8. **Cerrar la app y volver a abrirla**: las convocatorias siguen ahí (persistencia en la nube).
+9. **Errores controlados** (al menos uno):
    - Publicar con un campo obligatorio vacío.
    - Rechazar el permiso de ubicación, o apagar la ubicación del teléfono.
    - Buscar en Deezer con **modo avión** → error con botón **Reintentar**.

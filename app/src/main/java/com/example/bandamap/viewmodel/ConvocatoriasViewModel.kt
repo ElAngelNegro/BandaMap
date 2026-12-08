@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bandamap.data.BandaRepository
 import com.example.bandamap.data.ConvocatoriaRepository
+import com.example.bandamap.data.PerfilRepository
+import com.example.bandamap.model.TipoPerfil
+import kotlinx.coroutines.flow.map
 import com.example.bandamap.model.Banda
 import com.example.bandamap.model.Convocatoria
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -27,8 +30,15 @@ data class ConvocatoriasUiState(
 
 class ConvocatoriasViewModel(
     bandaRepository: BandaRepository,
-    private val convocatoriaRepository: ConvocatoriaRepository
+    private val convocatoriaRepository: ConvocatoriaRepository,
+    perfilRepository: PerfilRepository
 ) : ViewModel() {
+
+    // Perfil en uso ("Usando como"): decide quién puede publicar y quién puede postular
+    val perfilActivo: StateFlow<TipoPerfil> = perfilRepository.observarPerfil()
+        .map { it.tipoActivo }
+        .catch { emit(TipoPerfil.OYENTE) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TipoPerfil.OYENTE)
 
     private val _uiState = MutableStateFlow(ConvocatoriasUiState())
     val uiState: StateFlow<ConvocatoriasUiState> = _uiState.asStateFlow()

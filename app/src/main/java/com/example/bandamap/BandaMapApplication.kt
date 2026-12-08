@@ -5,6 +5,7 @@ import com.example.bandamap.data.AppDatabase
 import com.example.bandamap.data.BandaRepository
 import com.example.bandamap.data.ConvocatoriaRepository
 import com.example.bandamap.data.DeezerRepository
+import com.example.bandamap.data.PerfilRepository
 import com.example.bandamap.data.UbicacionRepository
 
 // Se crea una sola vez al abrir la app. Guarda la base de datos y los repositorios
@@ -18,4 +19,6 @@ class BandaMapApplication : Application() {
     val ubicacionRepository by lazy { UbicacionRepository(this) }
     // API externa de Deezer (búsqueda de bandas) - Hito 3
     val deezerRepository by lazy { DeezerRepository() }
+    // Perfiles de usuario (Oyente / Banda / Productor) en Firestore
+    val perfilRepository by lazy { PerfilRepository() }
 }

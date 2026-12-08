@@ -45,7 +45,7 @@ fun AppNavigation() {
 
     // Factory con el Repository único de la app (creado en BandaMapApplication)
     val app = LocalContext.current.applicationContext as BandaMapApplication
-    val factory = remember { BandaMapViewModelFactory(app.bandaRepository, app.convocatoriaRepository, app.ubicacionRepository, app.deezerRepository) }
+    val factory = remember { BandaMapViewModelFactory(app.bandaRepository, app.convocatoriaRepository, app.ubicacionRepository, app.deezerRepository, app.perfilRepository) }
     
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -130,9 +130,9 @@ fun AppNavigation() {
 
         composable(Rutas.SETTINGS) {
             SettingsScreen(
-                currentUsername = "Usuario Local",
+                viewModel = viewModel(factory = factory),
                 currentEmail = authViewModel.correoUsuario(),
-                userRole = "OYENTE",
+                onMostrarMensaje = mostrarMensaje,
                 onVolver = { navController.popBackStack() },
                 onCerrarSesion = {
                     authViewModel.cerrarSesion()

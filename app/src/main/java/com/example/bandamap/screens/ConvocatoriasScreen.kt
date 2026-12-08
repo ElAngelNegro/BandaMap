@@ -40,6 +40,7 @@ import com.example.bandamap.components.BarraSuperior
 import com.example.bandamap.components.ConvocatoriaCard
 import com.example.bandamap.components.EncabezadoSeccion
 import com.example.bandamap.components.EstadoVacio
+import com.example.bandamap.model.TipoPerfil
 import com.example.bandamap.components.FondoFijo
 import com.example.bandamap.model.Banda
 import com.example.bandamap.model.Convocatoria
@@ -56,6 +57,13 @@ fun ConvocatoriasScreen(
     val uiState by viewModel.uiState.collectAsState()
     val misBandas by viewModel.misBandas.collectAsState()
     val convocatoriaSeleccionada by viewModel.convocatoriaSeleccionada.collectAsState()
+    val perfilActivo by viewModel.perfilActivo.collectAsState()
+
+    // Solo el perfil PRODUCTOR publica convocatorias
+    val publicar: () -> Unit = {
+        if (perfilActivo == TipoPerfil.PRODUCTOR) onNuevaConvocatoria()
+        else onMostrarMensaje("Para publicar, activa el perfil Productor en la pestaña Perfil")
+    }
     // Convocatoria que el usuario quiere borrar (abre el diálogo de confirmación)
     var porEliminar by remember { mutableStateOf<Convocatoria?>(null) }
 
@@ -64,7 +72,7 @@ fun ConvocatoriasScreen(
             topBar = { BarraSuperior("Convocatorias", onVolver) },
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             floatingActionButton = {
-                FloatingActionButton(onClick = onNuevaConvocatoria) {
+                FloatingActionButton(onClick = publicar) {
                     Icon(imageVector = Icons.Default.Add, contentDescription = "Nueva Convocatoria")
                 }
             }
@@ -105,7 +113,7 @@ fun ConvocatoriasScreen(
                         titulo = "Aún no hay convocatorias",
                         mensaje = "Sé el primero en publicar una con el botón +",
                         textoBoton = "Publicar convocatoria",
-                        onAccionBoton = onNuevaConvocatoria
+                        onAccionBoton = publicar
                     )
 
                     // 4) Lista de convocatorias
@@ -118,7 +126,11 @@ fun ConvocatoriasScreen(
                         items(uiState.convocatorias, key = { it.id }) { convocatoria ->
                             ConvocatoriaCard(
                                 convocatoria = convocatoria,
-                                onPostular = { viewModel.seleccionarConvocatoria(convocatoria) },
+                                onPostular = {
+                                    // Solo el perfil BANDA postula
+                                    if (perfilActivo == TipoPerfil.BANDA) viewModel.seleccionarConvocatoria(convocatoria)
+                                    else onMostrarMensaje("Para postular, activa el perfil Banda en la pestaña Perfil")
+                                },
                                 esPropia = convocatoria.ownerUid == viewModel.uidActual,
                                 onEditar = { onEditarConvocatoria(convocatoria.id) },
                                 onEliminar = { porEliminar = convocatoria }
