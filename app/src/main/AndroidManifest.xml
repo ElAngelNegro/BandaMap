@@ -5,6 +5,10 @@
     <!-- Necesario para que Coil descargue imágenes desde internet -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- GPS (Hito 3): ubicación precisa y aproximada para la convocatoria -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
     <application
         android:name=".BandaMapApplication"
         android:allowBackup="true"

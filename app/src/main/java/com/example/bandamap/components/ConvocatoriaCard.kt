@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,6 +82,26 @@ fun ConvocatoriaCard(
                 )
             }
             
+            // "Cómo llegar": solo si la convocatoria tiene coordenadas del GPS.
+            // Abre Google Maps con un enlace (no necesita API de pago).
+            if (convocatoria.latitud != null && convocatoria.longitud != null) {
+                val uriHandler = LocalUriHandler.current
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedButton(onClick = {
+                    val url = "https://www.google.com/maps/search/?api=1&query=" +
+                        "${convocatoria.latitud},${convocatoria.longitud}"
+                    try {
+                        uriHandler.openUri(url)
+                    } catch (e: Exception) {
+                        // Sin navegador ni Maps instalado: no hacemos nada (evita que la app se cierre)
+                    }
+                }) {
+                    Icon(Icons.Default.LocationOn, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Cómo llegar")
+                }
+            }
+
             Spacer(modifier = Modifier.height(16.dp))
             
             Row(

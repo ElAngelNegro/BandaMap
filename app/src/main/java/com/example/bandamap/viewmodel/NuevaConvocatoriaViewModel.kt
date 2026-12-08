@@ -3,6 +3,8 @@ package com.example.bandamap.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bandamap.data.ConvocatoriaRepository
+import com.example.bandamap.data.ResultadoUbicacion
+import com.example.bandamap.data.UbicacionRepository
 import com.example.bandamap.model.Convocatoria
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +24,16 @@ data class NuevaConvocatoriaFormState(
     val intentoGuardar: Boolean = false,
     val guardando: Boolean = false,     // muestra "Guardando..." y bloquea el botón
     val guardado: Boolean = false,      // cuando es true, la pantalla vuelve atrás
-    val error: String? = null           // mensaje si Firestore falló
+    val error: String? = null,          // mensaje si Firestore falló
+    // --- GPS (Hito 3) ---
+    val latitud: Double? = null,
+    val longitud: Double? = null,
+    val obteniendoUbicacion: Boolean = false,   // muestra la ruedita mientras el GPS responde
+    val mensajeUbicacion: String? = null,       // aviso: permiso rechazado, GPS apagado, etc.
+    val ubicacionDesactivada: Boolean = false   // muestra el botón "Activar ubicación"
 ) {
+    val tieneUbicacion get() = latitud != null && longitud != null
+
     val cuposNumero get() = cupos.toIntOrNull()
 
     val tituloError get() = intentoGuardar && titulo.isBlank()
@@ -38,7 +48,8 @@ data class NuevaConvocatoriaFormState(
 }
 
 class NuevaConvocatoriaViewModel(
-    private val repository: ConvocatoriaRepository
+    private val repository: ConvocatoriaRepository,
+    private val ubicacionRepository: UbicacionRepository
 ) : ViewModel() {
 
     private val _formState = MutableStateFlow(NuevaConvocatoriaFormState())
@@ -66,7 +77,8 @@ class NuevaConvocatoriaViewModel(
                 _formState.update {
                     it.copy(
                         titulo = c.titulo, genero = c.genero, fecha = c.fecha,
-                        ciudad = c.ciudad, cupos = c.cupos.toString(), descripcion = c.descripcion
+                        ciudad = c.ciudad, cupos = c.cupos.toString(), descripcion = c.descripcion,
+                        latitud = c.latitud, longitud = c.longitud
                     )
                 }
             } catch (e: Exception) {
@@ -94,7 +106,9 @@ class NuevaConvocatoriaViewModel(
                     fecha = estado.fecha.trim(),
                     ciudad = estado.ciudad.trim(),
                     cupos = estado.cuposNumero ?: 1,
-                    descripcion = estado.descripcion.trim()
+                    descripcion = estado.descripcion.trim(),
+                    latitud = estado.latitud,       // coordenadas del GPS (o null si no se usó)
+                    longitud = estado.longitud
                 )
                 if (original == null) repository.crear(datos) else repository.actualizar(datos)
                 _formState.update { it.copy(guardando = false, guardado = true) }
@@ -108,5 +122,51 @@ class NuevaConvocatoriaViewModel(
                 _formState.update { it.copy(guardando = false, error = "Error al guardar: ${e.message}") }
             }
         }
+    }
+
+    // ---------------- GPS ----------------
+
+    fun tienePermisoUbicacion(): Boolean = ubicacionRepository.tienePermiso()
+
+    // Pide la ubicación actual y la guarda en el formulario
+    fun obtenerUbicacion() {
+        _formState.update {
+            it.copy(obteniendoUbicacion = true, mensajeUbicacion = null, ubicacionDesactivada = false)
+        }
+        viewModelScope.launch {
+            when (val resultado = ubicacionRepository.obtenerUbicacionActual()) {
+                is ResultadoUbicacion.Exito -> _formState.update {
+                    it.copy(
+                        obteniendoUbicacion = false,
+                        latitud = resultado.latitud,
+                        longitud = resultado.longitud,
+                        mensajeUbicacion = null
+                    )
+                }
+                ResultadoUbicacion.SinPermiso -> permisoRechazado()
+                ResultadoUbicacion.UbicacionDesactivada -> _formState.update {
+                    it.copy(
+                        obteniendoUbicacion = false,
+                        ubicacionDesactivada = true,
+                        mensajeUbicacion = "La ubicación del teléfono está desactivada. Actívala para continuar."
+                    )
+                }
+                is ResultadoUbicacion.Error -> _formState.update {
+                    it.copy(obteniendoUbicacion = false, mensajeUbicacion = resultado.mensaje)
+                }
+            }
+        }
+    }
+
+    // El usuario dijo "No permitir": avisamos, pero puede publicar igual sin ubicación
+    fun permisoRechazado() = _formState.update {
+        it.copy(
+            obteniendoUbicacion = false,
+            mensajeUbicacion = "Permiso de ubicación rechazado. Puedes publicar sin ubicación o permitirlo en Ajustes."
+        )
+    }
+
+    fun quitarUbicacion() = _formState.update {
+        it.copy(latitud = null, longitud = null, mensajeUbicacion = null, ubicacionDesactivada = false)
     }
 }

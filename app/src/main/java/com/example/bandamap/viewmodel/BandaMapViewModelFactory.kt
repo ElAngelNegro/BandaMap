@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.bandamap.data.BandaRepository
 import com.example.bandamap.data.ConvocatoriaRepository
+import com.example.bandamap.data.UbicacionRepository
 
 // VIEWMODEL FACTORY: los ViewModels necesitan los Repository en su constructor,
 // y Android no sabe crearlos solo. Esta clase le indica cómo construir cada uno.
 class BandaMapViewModelFactory(
     private val repository: BandaRepository,
-    private val convocatoriaRepository: ConvocatoriaRepository
+    private val convocatoriaRepository: ConvocatoriaRepository,
+    private val ubicacionRepository: UbicacionRepository
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -24,7 +26,7 @@ class BandaMapViewModelFactory(
             modelClass.isAssignableFrom(ConvocatoriasViewModel::class.java) ->
                 ConvocatoriasViewModel(repository, convocatoriaRepository) as T
             modelClass.isAssignableFrom(NuevaConvocatoriaViewModel::class.java) ->
-                NuevaConvocatoriaViewModel(convocatoriaRepository) as T
+                NuevaConvocatoriaViewModel(convocatoriaRepository, ubicacionRepository) as T
             else -> throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
         }
     }

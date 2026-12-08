@@ -1,10 +1,18 @@
 package com.example.bandamap.screens
 
+import android.Manifest
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +27,11 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -28,7 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -38,7 +53,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.bandamap.components.BarraSuperior
 import com.example.bandamap.components.EncabezadoSeccion
 import com.example.bandamap.components.FondoFijo
+import com.example.bandamap.viewmodel.NuevaConvocatoriaFormState
 import com.example.bandamap.viewmodel.NuevaConvocatoriaViewModel
+import java.util.Locale
 
 @Composable
 fun NuevaConvocatoriaScreen(
@@ -49,6 +66,16 @@ fun NuevaConvocatoriaScreen(
 ) {
     val formState by viewModel.formState.collectAsState()
     val esEdicion = convocatoriaId != null
+    val context = LocalContext.current
+
+    // Ventana del sistema que pide el permiso de ubicación
+    val lanzadorPermiso = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { resultados ->
+        // Basta con que acepte la precisa o la aproximada
+        if (resultados.values.any { it }) viewModel.obtenerUbicacion()
+        else viewModel.permisoRechazado()
+    }
 
     // Modo editar: carga los datos de Firestore una sola vez
     LaunchedEffect(convocatoriaId) {
@@ -144,6 +171,28 @@ fun NuevaConvocatoriaScreen(
                     unaLinea = false
                 )
 
+                // Ubicación del local con el GPS (opcional)
+                SeccionUbicacion(
+                    estado = formState,
+                    onUsarUbicacion = {
+                        if (viewModel.tienePermisoUbicacion()) {
+                            viewModel.obtenerUbicacion()
+                        } else {
+                            lanzadorPermiso.launch(
+                                arrayOf(
+                                    Manifest.permission.ACCESS_FINE_LOCATION,
+                                    Manifest.permission.ACCESS_COARSE_LOCATION
+                                )
+                            )
+                        }
+                    },
+                    onQuitar = viewModel::quitarUbicacion,
+                    onActivarUbicacion = {
+                        // Abre los ajustes de ubicación del teléfono
+                        context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+                    }
+                )
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Button(
@@ -211,4 +260,71 @@ private fun CampoFormularioIcono(
         ),
         modifier = Modifier.fillMaxWidth()
     )
+}
+
+// Tarjeta con el botón del GPS, las coordenadas obtenidas y los avisos
+@Composable
+private fun SeccionUbicacion(
+    estado: NuevaConvocatoriaFormState,
+    onUsarUbicacion: () -> Unit,
+    onQuitar: () -> Unit,
+    onActivarUbicacion: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Ubicación del local (opcional)", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Úsala estando en el local: así las bandas podrán abrir \"Cómo llegar\" en Google Maps.",
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            if (estado.tieneUbicacion) {
+                // Coordenadas obtenidas del GPS
+                Text(
+                    text = String.format(
+                        Locale.US, "Latitud: %.5f\nLongitud: %.5f",
+                        estado.latitud, estado.longitud
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(
+                    onClick = onUsarUbicacion,
+                    enabled = !estado.obteniendoUbicacion
+                ) {
+                    if (estado.obteniendoUbicacion) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Obteniendo...")
+                    } else {
+                        Icon(Icons.Default.LocationOn, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(if (estado.tieneUbicacion) "Actualizar ubicación" else "Usar mi ubicación actual")
+                    }
+                }
+                if (estado.tieneUbicacion) {
+                    TextButton(onClick = onQuitar) { Text("Quitar") }
+                }
+            }
+
+            // Avisos: permiso rechazado, GPS apagado o error
+            estado.mensajeUbicacion?.let { mensaje ->
+                Text(mensaje, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            }
+            if (estado.ubicacionDesactivada) {
+                TextButton(onClick = onActivarUbicacion) { Text("Activar ubicación") }
+            }
+        }
+    }
 }

@@ -4,6 +4,7 @@ import android.app.Application
 import com.example.bandamap.data.AppDatabase
 import com.example.bandamap.data.BandaRepository
 import com.example.bandamap.data.ConvocatoriaRepository
+import com.example.bandamap.data.UbicacionRepository
 
 // Se crea una sola vez al abrir la app. Guarda la base de datos y los repositorios
 // para que todas las pantallas usen la misma instancia.
@@ -12,4 +13,6 @@ class BandaMapApplication : Application() {
     val bandaRepository by lazy { BandaRepository(database.bandaDao()) }
     // Convocatorias en la nube (Cloud Firestore) - Hito 3
     val convocatoriaRepository by lazy { ConvocatoriaRepository() }
+    // GPS (servicios de ubicación) - Hito 3
+    val ubicacionRepository by lazy { UbicacionRepository(this) }
 }

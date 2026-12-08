@@ -45,7 +45,7 @@ fun AppNavigation() {
 
     // Factory con el Repository único de la app (creado en BandaMapApplication)
     val app = LocalContext.current.applicationContext as BandaMapApplication
-    val factory = remember { BandaMapViewModelFactory(app.bandaRepository, app.convocatoriaRepository) }
+    val factory = remember { BandaMapViewModelFactory(app.bandaRepository, app.convocatoriaRepository, app.ubicacionRepository) }
     
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
