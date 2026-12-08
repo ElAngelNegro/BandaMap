@@ -1,12 +1,21 @@
 package com.example.bandamap.model
 
+import com.google.firebase.firestore.DocumentId
+
+// Convocatoria guardada en Cloud Firestore (colección "convocatorias").
+// Todos los campos tienen valor por defecto: Firestore necesita poder crear
+// el objeto vacío y luego rellenarlo con los datos del documento.
 data class Convocatoria(
-    val id: Int,
-    val titulo: String,
-    val genero: String,
-    val fecha: String,
-    val ciudad: String,
-    val cupos: Int,
+    @DocumentId val id: String = "",          // ID del documento (lo pone Firestore)
+    val titulo: String = "",
+    val genero: String = "",
+    val fecha: String = "",
+    val ciudad: String = "",
+    val cupos: Int = 0,
     val descripcion: String = "",
-    val postulantes: List<Int> = emptyList()
+    val postulantes: List<Int> = emptyList(), // IDs de las bandas que postularon
+    val ownerUid: String = "",                // uid del usuario que la creó (Firebase Auth)
+    val latitud: Double? = null,              // se llenan con el GPS (siguiente paso)
+    val longitud: Double? = null,
+    val creadoEn: Long = 0                    // fecha de creación, para ordenar la lista
 )

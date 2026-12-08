@@ -3,56 +3,113 @@ package com.example.bandamap.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bandamap.data.BandaRepository
+import com.example.bandamap.data.ConvocatoriaRepository
 import com.example.bandamap.model.Banda
 import com.example.bandamap.model.Convocatoria
-import com.example.bandamap.model.DatosPrueba
+import com.google.firebase.firestore.FirebaseFirestoreException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-class ConvocatoriasViewModel(repository: BandaRepository) : ViewModel() {
+// Estado de la pantalla de convocatorias
+data class ConvocatoriasUiState(
+    val cargando: Boolean = true,
+    val convocatorias: List<Convocatoria> = emptyList(),
+    val error: String? = null
+)
 
-    // Lista de convocatorias
-    private val _convocatorias = MutableStateFlow(DatosPrueba.convocatorias.toList())
-    val convocatorias: StateFlow<List<Convocatoria>> = _convocatorias.asStateFlow()
+class ConvocatoriasViewModel(
+    bandaRepository: BandaRepository,
+    private val convocatoriaRepository: ConvocatoriaRepository
+) : ViewModel() {
 
-    // Estado para el diálogo (la convocatoria que se seleccionó para postular)
+    private val _uiState = MutableStateFlow(ConvocatoriasUiState())
+    val uiState: StateFlow<ConvocatoriasUiState> = _uiState.asStateFlow()
+
+    // La convocatoria que se seleccionó para postular (abre el diálogo)
     private val _convocatoriaSeleccionada = MutableStateFlow<Convocatoria?>(null)
     val convocatoriaSeleccionada: StateFlow<Convocatoria?> = _convocatoriaSeleccionada.asStateFlow()
 
-    // Lista de bandas guardadas en Room (para elegir con cuál postular)
-    val misBandas: StateFlow<List<Banda>> = repository.bandas
+    // Bandas guardadas en Room (para elegir con cuál postular)
+    val misBandas: StateFlow<List<Banda>> = bandaRepository.bandas
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // Vuelve a leer la lista desde los datos (por ejemplo, al volver de "Nueva convocatoria")
-    fun recargar() {
-        _convocatorias.value = DatosPrueba.convocatorias.toList()
+    // uid del usuario actual: sirve para saber qué convocatorias son suyas
+    val uidActual: String? get() = convocatoriaRepository.uidActual
+
+    private var escucha: Job? = null
+
+    init {
+        escuchar()
     }
+
+    // Empieza a escuchar Firestore. Si falla, guarda el error para mostrar "Reintentar".
+    private fun escuchar() {
+        escucha?.cancel()
+        _uiState.update { it.copy(cargando = true, error = null) }
+        escucha = viewModelScope.launch {
+            convocatoriaRepository.observarConvocatorias()
+                .catch { e ->
+                    val mensaje = if (e is FirebaseFirestoreException &&
+                        e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+                    ) {
+                        "Sin permiso para leer las convocatorias (revisa las reglas de Firestore)."
+                    } else {
+                        "No se pudieron cargar las convocatorias. Revisa tu conexión."
+                    }
+                    _uiState.update { it.copy(cargando = false, error = mensaje) }
+                }
+                .collect { lista ->
+                    _uiState.update { it.copy(cargando = false, convocatorias = lista, error = null) }
+                }
+        }
+    }
+
+    fun reintentar() = escuchar()
 
     fun seleccionarConvocatoria(convocatoria: Convocatoria?) {
         _convocatoriaSeleccionada.value = convocatoria
     }
 
-    // Retorna el mensaje de éxito o error
-    fun postular(banda: Banda): String {
-        val convocatoriaActual = _convocatoriaSeleccionada.value ?: return "Error interno"
-        
-        val exito = DatosPrueba.postular(convocatoriaActual.id, banda.id)
-        
-        // Actualizamos la lista local para reflejar los cupos tomados si hubo éxito
-        if (exito) {
-            _convocatorias.value = DatosPrueba.convocatorias.toList()
+    // POSTULAR: el resultado llega como mensaje para mostrar en el Snackbar
+    fun postular(banda: Banda, onResultado: (String) -> Unit) {
+        val convocatoria = _convocatoriaSeleccionada.value ?: return
+        _convocatoriaSeleccionada.value = null   // cerramos el diálogo
+        viewModelScope.launch {
+            val mensaje = try {
+                if (convocatoriaRepository.postular(convocatoria.id, banda.id)) {
+                    "${banda.nombre} postuló con éxito"
+                } else {
+                    "${banda.nombre} ya había postulado o no hay cupos"
+                }
+            } catch (e: TimeoutCancellationException) {
+                "Sin conexión: no se pudo postular. Intenta de nuevo."
+            } catch (e: Exception) {
+                "Error al postular: ${e.message}"
+            }
+            onResultado(mensaje)
         }
-        
-        // Cerramos el diálogo
-        _convocatoriaSeleccionada.value = null
+    }
 
-        return if (exito) {
-            "${banda.nombre} postuló con éxito"
-        } else {
-            "${banda.nombre} ya había postulado o no hay cupos"
+    // ELIMINAR (solo aparece el botón si la convocatoria es del usuario)
+    fun eliminar(convocatoria: Convocatoria, onResultado: (String) -> Unit) {
+        viewModelScope.launch {
+            val mensaje = try {
+                convocatoriaRepository.eliminar(convocatoria.id)
+                "Convocatoria eliminada"
+            } catch (e: TimeoutCancellationException) {
+                "Sin conexión: se eliminará al volver internet"
+            } catch (e: Exception) {
+                "Error al eliminar: ${e.message}"
+            }
+            onResultado(mensaje)
         }
     }
 }

@@ -1,13 +1,17 @@
 package com.example.bandamap.viewmodel
 
 import androidx.lifecycle.ViewModel
-import com.example.bandamap.model.DatosPrueba
+import androidx.lifecycle.viewModelScope
+import com.example.bandamap.data.ConvocatoriaRepository
+import com.example.bandamap.model.Convocatoria
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-// Estado inmutable para el formulario de Nueva Convocatoria
+// Estado inmutable para el formulario de Nueva / Editar Convocatoria
 data class NuevaConvocatoriaFormState(
     val titulo: String = "",
     val genero: String = "",
@@ -15,25 +19,34 @@ data class NuevaConvocatoriaFormState(
     val ciudad: String = "",
     val cupos: String = "",
     val descripcion: String = "",
-    val intentoGuardar: Boolean = false
+    val intentoGuardar: Boolean = false,
+    val guardando: Boolean = false,     // muestra "Guardando..." y bloquea el botón
+    val guardado: Boolean = false,      // cuando es true, la pantalla vuelve atrás
+    val error: String? = null           // mensaje si Firestore falló
 ) {
     val cuposNumero get() = cupos.toIntOrNull()
-    
+
     val tituloError get() = intentoGuardar && titulo.isBlank()
     val generoError get() = intentoGuardar && genero.isBlank()
     val fechaError get() = intentoGuardar && fecha.isBlank()
     val ciudadError get() = intentoGuardar && ciudad.isBlank()
     val cuposError get() = intentoGuardar && (cupos.isBlank() || cuposNumero == null || cuposNumero!! < 1)
-    
-    val esValido get() = titulo.isNotBlank() && genero.isNotBlank() && 
-                         fecha.isNotBlank() && ciudad.isNotBlank() && 
+
+    val esValido get() = titulo.isNotBlank() && genero.isNotBlank() &&
+                         fecha.isNotBlank() && ciudad.isNotBlank() &&
                          cuposNumero != null && cuposNumero!! > 0
 }
 
-class NuevaConvocatoriaViewModel : ViewModel() {
+class NuevaConvocatoriaViewModel(
+    private val repository: ConvocatoriaRepository
+) : ViewModel() {
 
     private val _formState = MutableStateFlow(NuevaConvocatoriaFormState())
     val formState: StateFlow<NuevaConvocatoriaFormState> = _formState.asStateFlow()
+
+    // Si estamos editando, aquí queda la convocatoria original (con su id, dueño, postulantes...)
+    private var original: Convocatoria? = null
+    val esEdicion: Boolean get() = original != null
 
     fun onTituloChange(valor: String) = _formState.update { it.copy(titulo = valor) }
     fun onGeneroChange(valor: String) = _formState.update { it.copy(genero = valor) }
@@ -41,24 +54,59 @@ class NuevaConvocatoriaViewModel : ViewModel() {
     fun onCiudadChange(valor: String) = _formState.update { it.copy(ciudad = valor) }
     fun onCuposChange(valor: String) = _formState.update { it.copy(cupos = valor) }
     fun onDescripcionChange(valor: String) = _formState.update { it.copy(descripcion = valor) }
+    fun limpiarError() = _formState.update { it.copy(error = null) }
 
-    // Retorna true si se guardó con éxito
-    fun guardarConvocatoria(): Boolean {
-        _formState.update { it.copy(intentoGuardar = true) }
-        
-        val currentState = _formState.value
-        
-        if (currentState.esValido) {
-            DatosPrueba.agregarConvocatoria(
-                titulo = currentState.titulo.trim(),
-                genero = currentState.genero.trim(),
-                fecha = currentState.fecha.trim(),
-                ciudad = currentState.ciudad.trim(),
-                cupos = currentState.cuposNumero ?: 1,
-                descripcion = currentState.descripcion.trim()
-            )
-            return true
+    // Modo editar: trae la convocatoria desde Firestore y rellena el formulario
+    fun cargarConvocatoria(id: String) {
+        if (original != null) return   // ya se cargó
+        viewModelScope.launch {
+            try {
+                val c = repository.obtener(id) ?: return@launch
+                original = c
+                _formState.update {
+                    it.copy(
+                        titulo = c.titulo, genero = c.genero, fecha = c.fecha,
+                        ciudad = c.ciudad, cupos = c.cupos.toString(), descripcion = c.descripcion
+                    )
+                }
+            } catch (e: Exception) {
+                _formState.update { it.copy(error = "No se pudo cargar la convocatoria") }
+            }
         }
-        return false
+    }
+
+    // GUARDAR: crea una nueva o modifica la existente
+    fun guardarConvocatoria() {
+        _formState.update { it.copy(intentoGuardar = true) }
+        val estado = _formState.value
+        if (!estado.esValido) {
+            _formState.update { it.copy(error = "Por favor, revisa los campos") }
+            return
+        }
+
+        _formState.update { it.copy(guardando = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val base = original ?: Convocatoria()
+                val datos = base.copy(
+                    titulo = estado.titulo.trim(),
+                    genero = estado.genero.trim(),
+                    fecha = estado.fecha.trim(),
+                    ciudad = estado.ciudad.trim(),
+                    cupos = estado.cuposNumero ?: 1,
+                    descripcion = estado.descripcion.trim()
+                )
+                if (original == null) repository.crear(datos) else repository.actualizar(datos)
+                _formState.update { it.copy(guardando = false, guardado = true) }
+            } catch (e: TimeoutCancellationException) {
+                // Sin internet Firestore guarda el cambio en el teléfono y lo sube solo al reconectar
+                _formState.update {
+                    it.copy(guardando = false, guardado = true,
+                        error = "Sin conexión: se guardó en el teléfono y se subirá al volver internet")
+                }
+            } catch (e: Exception) {
+                _formState.update { it.copy(guardando = false, error = "Error al guardar: ${e.message}") }
+            }
+        }
     }
 }

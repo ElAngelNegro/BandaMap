@@ -45,6 +45,7 @@ fun BarraNavegacionInferior(navController: NavController) {
             rutaActual == Rutas.REGISTRAR ||
             rutaActual == Rutas.EDITAR ||
             rutaActual == Rutas.NUEVA_CONVOCATORIA ||
+            rutaActual == Rutas.EDITAR_CONVOCATORIA ||
             rutaActual?.startsWith("detalle/") == true
 
     if (mostrarBarra) {

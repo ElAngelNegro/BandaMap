@@ -45,7 +45,7 @@ fun AppNavigation() {
 
     // Factory con el Repository único de la app (creado en BandaMapApplication)
     val app = LocalContext.current.applicationContext as BandaMapApplication
-    val factory = remember { BandaMapViewModelFactory(app.bandaRepository) }
+    val factory = remember { BandaMapViewModelFactory(app.bandaRepository, app.convocatoriaRepository) }
     
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -199,12 +199,25 @@ fun AppNavigation() {
                 viewModel = viewModel(factory = factory),
                 onVolver = { navController.popBackStack() },
                 onNuevaConvocatoria = { navController.navigate(Rutas.NUEVA_CONVOCATORIA) },
+                onEditarConvocatoria = { id -> navController.navigate(Rutas.editarConvocatoria(id)) },
                 onMostrarMensaje = mostrarMensaje
             )
         }
 
         composable(Rutas.NUEVA_CONVOCATORIA) {
             NuevaConvocatoriaScreen(
+                viewModel = viewModel(factory = factory),
+                onVolver = { navController.popBackStack() },
+                onMostrarMensaje = mostrarMensaje
+            )
+        }
+
+        // Editar convocatoria: misma pantalla del formulario, pero con el id
+        composable(Rutas.EDITAR_CONVOCATORIA) { entrada ->
+            val convocatoriaId = entrada.arguments?.getString("convocatoriaId")
+            NuevaConvocatoriaScreen(
+                viewModel = viewModel(factory = factory),
+                convocatoriaId = convocatoriaId,
                 onVolver = { navController.popBackStack() },
                 onMostrarMensaje = mostrarMensaje
             )

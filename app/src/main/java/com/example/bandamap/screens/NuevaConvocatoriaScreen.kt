@@ -25,6 +25,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -42,14 +43,40 @@ import com.example.bandamap.viewmodel.NuevaConvocatoriaViewModel
 @Composable
 fun NuevaConvocatoriaScreen(
     onVolver: () -> Unit,
+    convocatoriaId: String? = null,     // null = nueva; con id = editar
     onMostrarMensaje: (String) -> Unit,
     viewModel: NuevaConvocatoriaViewModel = viewModel()
 ) {
     val formState by viewModel.formState.collectAsState()
+    val esEdicion = convocatoriaId != null
+
+    // Modo editar: carga los datos de Firestore una sola vez
+    LaunchedEffect(convocatoriaId) {
+        if (convocatoriaId != null) viewModel.cargarConvocatoria(convocatoriaId)
+    }
+
+    // Cuando Firestore confirma el guardado, avisamos y volvemos atrás
+    LaunchedEffect(formState.guardado) {
+        if (formState.guardado) {
+            onMostrarMensaje(
+                formState.error ?: if (esEdicion) "¡Convocatoria actualizada!" else "¡Convocatoria publicada!"
+            )
+            onVolver()
+        }
+    }
+
+    // Errores (campos inválidos o fallo de Firestore) se muestran en el Snackbar
+    LaunchedEffect(formState.error) {
+        val error = formState.error
+        if (error != null && !formState.guardado) {
+            onMostrarMensaje(error)
+            viewModel.limpiarError()
+        }
+    }
 
     FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_7) {
         Scaffold(
-            topBar = { BarraSuperior("Nueva convocatoria", onVolver) },
+            topBar = { BarraSuperior(if (esEdicion) "Editar convocatoria" else "Nueva convocatoria", onVolver) },
             containerColor = androidx.compose.ui.graphics.Color.Transparent
         ) { padding ->
             Column(
@@ -61,7 +88,7 @@ fun NuevaConvocatoriaScreen(
             ) {
                 EncabezadoSeccion(
                     badge = "Publicar Aviso",
-                    titulo = "Nueva Convocatoria",
+                    titulo = if (esEdicion) "Editar Convocatoria" else "Nueva Convocatoria",
                     subtitulo = "Arma tu tocata y encuentra bandas o músicos colaboradores. Los campos con * son obligatorios."
                 )
 
@@ -120,19 +147,20 @@ fun NuevaConvocatoriaScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Button(
-                    onClick = {
-                        if (viewModel.guardarConvocatoria()) {
-                            onMostrarMensaje("¡Convocatoria publicada!")
-                            onVolver()
-                        } else {
-                            onMostrarMensaje("Por favor, revisa los campos")
-                        }
-                    },
+                    onClick = { viewModel.guardarConvocatoria() },
+                    enabled = !formState.guardando,   // evita guardar dos veces
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp)
                 ) {
-                    Text("Publicar Convocatoria", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = when {
+                            formState.guardando -> "Guardando..."
+                            esEdicion -> "Guardar cambios"
+                            else -> "Publicar Convocatoria"
+                        },
+                        style = MaterialTheme.typography.titleMedium
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(32.dp))
