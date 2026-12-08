@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.bandamap.data.ConvocatoriaRepository
 import com.example.bandamap.data.ResultadoUbicacion
 import com.example.bandamap.data.UbicacionRepository
+import com.example.bandamap.model.BandaConfirmada
 import com.example.bandamap.model.Convocatoria
+import com.example.bandamap.network.ArtistaDeezer
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +32,9 @@ data class NuevaConvocatoriaFormState(
     val longitud: Double? = null,
     val obteniendoUbicacion: Boolean = false,   // muestra la ruedita mientras el GPS responde
     val mensajeUbicacion: String? = null,       // aviso: permiso rechazado, GPS apagado, etc.
-    val ubicacionDesactivada: Boolean = false   // muestra el botón "Activar ubicación"
+    val ubicacionDesactivada: Boolean = false,  // muestra el botón "Activar ubicación"
+    // --- API Deezer (Hito 3) ---
+    val bandasConfirmadas: List<BandaConfirmada> = emptyList()
 ) {
     val tieneUbicacion get() = latitud != null && longitud != null
 
@@ -78,7 +82,8 @@ class NuevaConvocatoriaViewModel(
                     it.copy(
                         titulo = c.titulo, genero = c.genero, fecha = c.fecha,
                         ciudad = c.ciudad, cupos = c.cupos.toString(), descripcion = c.descripcion,
-                        latitud = c.latitud, longitud = c.longitud
+                        latitud = c.latitud, longitud = c.longitud,
+                        bandasConfirmadas = c.bandasConfirmadas
                     )
                 }
             } catch (e: Exception) {
@@ -108,7 +113,8 @@ class NuevaConvocatoriaViewModel(
                     cupos = estado.cuposNumero ?: 1,
                     descripcion = estado.descripcion.trim(),
                     latitud = estado.latitud,       // coordenadas del GPS (o null si no se usó)
-                    longitud = estado.longitud
+                    longitud = estado.longitud,
+                    bandasConfirmadas = estado.bandasConfirmadas   // bandas elegidas con la API
                 )
                 if (original == null) repository.crear(datos) else repository.actualizar(datos)
                 _formState.update { it.copy(guardando = false, guardado = true) }
@@ -168,5 +174,27 @@ class NuevaConvocatoriaViewModel(
 
     fun quitarUbicacion() = _formState.update {
         it.copy(latitud = null, longitud = null, mensajeUbicacion = null, ubicacionDesactivada = false)
+    }
+
+    // ---------------- API Deezer: bandas confirmadas ----------------
+
+    // Agrega la banda elegida en el buscador (si no estaba ya en la lista)
+    fun agregarBanda(artista: ArtistaDeezer) {
+        val id = artista.id ?: return
+        _formState.update { estado ->
+            if (estado.bandasConfirmadas.any { it.deezerId == id }) estado
+            else estado.copy(
+                bandasConfirmadas = estado.bandasConfirmadas + BandaConfirmada(
+                    deezerId = id,
+                    nombre = artista.name.orEmpty(),
+                    foto = artista.foto.orEmpty(),
+                    fans = artista.fans ?: 0
+                )
+            )
+        }
+    }
+
+    fun quitarBanda(deezerId: Long) = _formState.update { estado ->
+        estado.copy(bandasConfirmadas = estado.bandasConfirmadas.filterNot { it.deezerId == deezerId })
     }
 }

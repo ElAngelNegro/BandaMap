@@ -82,6 +82,16 @@ fun ConvocatoriaCard(
                 )
             }
             
+            // Bandas confirmadas (datos de la API de Deezer)
+            if (convocatoria.bandasConfirmadas.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Confirmadas: " + convocatoria.bandasConfirmadas.joinToString(", ") { it.nombre },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+
             // "Cómo llegar": solo si la convocatoria tiene coordenadas del GPS.
             // Abre Google Maps con un enlace (no necesita API de pago).
             if (convocatoria.latitud != null && convocatoria.longitud != null) {

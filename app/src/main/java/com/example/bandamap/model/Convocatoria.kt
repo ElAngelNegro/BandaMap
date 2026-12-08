@@ -17,5 +17,15 @@ data class Convocatoria(
     val ownerUid: String = "",                // uid del usuario que la creó (Firebase Auth)
     val latitud: Double? = null,              // se llenan con el GPS (siguiente paso)
     val longitud: Double? = null,
-    val creadoEn: Long = 0                    // fecha de creación, para ordenar la lista
+    val creadoEn: Long = 0,                   // fecha de creación, para ordenar la lista
+    // Bandas confirmadas, buscadas con la API de Deezer (Hito 3: flujo integrado)
+    val bandasConfirmadas: List<BandaConfirmada> = emptyList()
+)
+
+// Banda confirmada en el cartel: se guarda solo lo necesario (el ID de Deezer y lo que se muestra)
+data class BandaConfirmada(
+    val deezerId: Long = 0,
+    val nombre: String = "",
+    val foto: String = "",
+    val fans: Int = 0
 )

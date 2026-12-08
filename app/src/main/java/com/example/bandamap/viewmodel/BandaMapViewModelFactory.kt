@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.example.bandamap.data.BandaRepository
 import com.example.bandamap.data.ConvocatoriaRepository
+import com.example.bandamap.data.DeezerRepository
 import com.example.bandamap.data.UbicacionRepository
 
 // VIEWMODEL FACTORY: los ViewModels necesitan los Repository en su constructor,
@@ -11,7 +12,8 @@ import com.example.bandamap.data.UbicacionRepository
 class BandaMapViewModelFactory(
     private val repository: BandaRepository,
     private val convocatoriaRepository: ConvocatoriaRepository,
-    private val ubicacionRepository: UbicacionRepository
+    private val ubicacionRepository: UbicacionRepository,
+    private val deezerRepository: DeezerRepository
 ) : ViewModelProvider.Factory {
 
     @Suppress("UNCHECKED_CAST")
@@ -27,6 +29,8 @@ class BandaMapViewModelFactory(
                 ConvocatoriasViewModel(repository, convocatoriaRepository) as T
             modelClass.isAssignableFrom(NuevaConvocatoriaViewModel::class.java) ->
                 NuevaConvocatoriaViewModel(convocatoriaRepository, ubicacionRepository) as T
+            modelClass.isAssignableFrom(BuscarBandasViewModel::class.java) ->
+                BuscarBandasViewModel(deezerRepository) as T
             else -> throw IllegalArgumentException("ViewModel desconocido: ${modelClass.name}")
         }
     }

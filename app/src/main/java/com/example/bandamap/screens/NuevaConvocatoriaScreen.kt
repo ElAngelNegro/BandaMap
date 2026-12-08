@@ -41,6 +41,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
+import com.example.bandamap.components.BuscadorDeezerDialog
+import com.example.bandamap.model.BandaConfirmada
+import com.example.bandamap.viewmodel.BuscarBandasViewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -62,9 +75,12 @@ fun NuevaConvocatoriaScreen(
     onVolver: () -> Unit,
     convocatoriaId: String? = null,     // null = nueva; con id = editar
     onMostrarMensaje: (String) -> Unit,
-    viewModel: NuevaConvocatoriaViewModel = viewModel()
+    viewModel: NuevaConvocatoriaViewModel = viewModel(),
+    buscarViewModel: BuscarBandasViewModel = viewModel()
 ) {
     val formState by viewModel.formState.collectAsState()
+    // ¿Está abierto el buscador de bandas (API Deezer)?
+    var mostrarBuscador by remember { mutableStateOf(false) }
     val esEdicion = convocatoriaId != null
     val context = LocalContext.current
 
@@ -102,7 +118,23 @@ fun NuevaConvocatoriaScreen(
     }
 
     FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_7) {
-        Scaffold(
+        // Buscador de Deezer a pantalla completa
+    if (mostrarBuscador) {
+        BuscadorDeezerDialog(
+            viewModel = buscarViewModel,
+            idsAgregados = formState.bandasConfirmadas.map { it.deezerId }.toSet(),
+            onAgregar = { artista ->
+                viewModel.agregarBanda(artista)
+                onMostrarMensaje("${artista.name} agregada al cartel")
+            },
+            onCerrar = {
+                mostrarBuscador = false
+                buscarViewModel.limpiar()
+            }
+        )
+    }
+
+    Scaffold(
             topBar = { BarraSuperior(if (esEdicion) "Editar convocatoria" else "Nueva convocatoria", onVolver) },
             containerColor = androidx.compose.ui.graphics.Color.Transparent
         ) { padding ->
@@ -169,6 +201,13 @@ fun NuevaConvocatoriaScreen(
                     icono = Icons.Default.Info,
                     mensajeError = null,
                     unaLinea = false
+                )
+
+                // Bandas confirmadas, buscadas con la API de Deezer (opcional)
+                SeccionBandasConfirmadas(
+                    bandas = formState.bandasConfirmadas,
+                    onAgregar = { mostrarBuscador = true },
+                    onQuitar = viewModel::quitarBanda
                 )
 
                 // Ubicación del local con el GPS (opcional)
@@ -324,6 +363,56 @@ private fun SeccionUbicacion(
             }
             if (estado.ubicacionDesactivada) {
                 TextButton(onClick = onActivarUbicacion) { Text("Activar ubicación") }
+            }
+        }
+    }
+}
+
+// Tarjeta con las bandas confirmadas (vienen de la API de Deezer)
+@Composable
+private fun SeccionBandasConfirmadas(
+    bandas: List<BandaConfirmada>,
+    onAgregar: () -> Unit,
+    onQuitar: (Long) -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+        )
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text("Bandas confirmadas (opcional)", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Busca en Deezer las bandas que ya están en el cartel.",
+                style = MaterialTheme.typography.bodySmall
+            )
+
+            bandas.forEach { banda ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    AsyncImage(
+                        model = banda.foto,
+                        contentDescription = "Foto de ${banda.nombre}",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(CircleShape)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(banda.nombre, modifier = Modifier.weight(1f))
+                    IconButton(onClick = { onQuitar(banda.deezerId) }) {
+                        Icon(Icons.Default.Close, contentDescription = "Quitar ${banda.nombre}")
+                    }
+                }
+            }
+
+            OutlinedButton(onClick = onAgregar) {
+                Icon(Icons.Default.Add, contentDescription = null)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text("Agregar banda (Deezer)")
             }
         }
     }
