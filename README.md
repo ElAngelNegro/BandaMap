@@ -27,7 +27,7 @@ Las bandas independientes tienen dificultades para difundir su material de forma
 | **Hardware: GPS** | Botón **"Usar mi ubicación actual"** en el formulario (Fused Location Provider). Obtiene latitud y longitud y las guarda en la convocatoria. Maneja permiso rechazado y ubicación desactivada sin cerrar la app. |
 | **Flujo integrado** | Al publicar una convocatoria, el productor agrega las **bandas confirmadas** buscándolas en **Deezer** (API), registra la **ubicación del local** con el **GPS** (hardware) y todo se guarda en **un solo documento de Firestore**. Luego, cualquier usuario puede abrir **"Cómo llegar"** en Google Maps. |
 | **Arquitectura** | Pantallas → ViewModel (`StateFlow` con el estado de la UI) → Repository → Firestore / Deezer / GPS / Room. Las pantallas nunca consultan los datos directamente. |
-| **Perfiles (cuenta + perfiles)** | Cada cuenta parte como **Oyente**. Desde la pestaña **Perfil** se activan los perfiles **Banda** y **Productor** y se elige con cuál usar la app (**"Usando como"**). Solo el Productor publica convocatorias y solo la Banda postula. Se guarda en el documento privado `usuarios/{uid}`. |
+| **Perfiles (cuenta + perfiles)** | Al registrarse, el usuario elige su perfil inicial (**Oyente**, **Banda** o **Productor**). Desde la pestaña **Perfil** puede activar los demás y elegir con cuál usar la app (**"Usando como"**), además de un **tema visual por género**. Solo el Productor publica convocatorias y solo la Banda registra bandas y postula. Se guarda en el documento privado `usuarios/{uid}`. |
 | **Room** | Se mantiene para el catálogo local de bandas y favoritos (no reemplaza a Firestore). |
 
 ### Ejemplo de documento en Firestore (flujo integrado)
