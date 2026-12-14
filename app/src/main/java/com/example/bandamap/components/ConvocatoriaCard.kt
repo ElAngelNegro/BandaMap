@@ -6,10 +6,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.width
@@ -35,6 +38,8 @@ fun ConvocatoriaCard(
     onEditar: () -> Unit = {},
     onEliminar: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+
     Card(
         modifier = modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
@@ -132,6 +137,22 @@ fun ConvocatoriaCard(
                     modifier = Modifier.weight(1f)
                 )
                 
+                IconButton(onClick = {
+                    val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                        putExtra(
+                            Intent.EXTRA_TEXT,
+                            "¡Aviso de Convocatoria en BandaMap! 📢\n${convocatoria.titulo}\nFecha: ${convocatoria.fecha}\nCiudad: ${convocatoria.ciudad}\nGénero: ${convocatoria.genero}\nDescripción: ${convocatoria.descripcion}"
+                        )
+                        type = "text/plain"
+                    }
+                    val shareIntent = Intent.createChooser(sendIntent, "Compartir convocatoria")
+                    context.startActivity(shareIntent)
+                }) {
+                    Icon(Icons.Default.Share, contentDescription = "Compartir convocatoria")
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
                 Button(
                     onClick = onPostular,
                     enabled = cuposDisponibles > 0

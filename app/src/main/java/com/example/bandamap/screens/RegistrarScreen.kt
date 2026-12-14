@@ -12,6 +12,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
@@ -42,19 +47,23 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.bandamap.components.BarraSuperior
+import com.example.bandamap.components.BuscadorDeezerDialog
 import com.example.bandamap.components.EncabezadoSeccion
 import com.example.bandamap.components.FondoFijo
+import com.example.bandamap.viewmodel.BuscarBandasViewModel
 import com.example.bandamap.viewmodel.RegistrarViewModel
 
 @Composable
 fun RegistrarScreen(
     viewModel: RegistrarViewModel,
+    buscarViewModel: BuscarBandasViewModel,
     onVolver: () -> Unit,
     onMostrarMensaje: (String) -> Unit,
     bandaId: Int? = null          // null = registrar nueva, con valor = editar esa banda
 ) {
     val formState by viewModel.formState.collectAsState()
     val esEdicion = bandaId != null
+    var mostrarBuscadorDeezer by remember { mutableStateOf(false) }
 
     // Modo edición: carga los datos de la banda en el formulario
     LaunchedEffect(bandaId) {
@@ -89,6 +98,19 @@ fun RegistrarScreen(
                     else
                         "Comparte tu música con la comunidad de BandaMap. Los campos con * son obligatorios."
                 )
+
+                if (!esEdicion) {
+                    OutlinedButton(
+                        onClick = { mostrarBuscadorDeezer = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(8.dp),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
+                    ) {
+                        Icon(imageVector = Icons.Default.Search, contentDescription = null)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Importar datos desde Deezer")
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -159,6 +181,19 @@ fun RegistrarScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
             }
+        }
+
+        if (mostrarBuscadorDeezer) {
+            BuscadorDeezerDialog(
+                viewModel = buscarViewModel,
+                idsAgregados = emptySet(),
+                onAgregar = { artista ->
+                    viewModel.importarDeDeezer(artista)
+                    mostrarBuscadorDeezer = false
+                    onMostrarMensaje("Datos de ${artista.name} cargados desde Deezer")
+                },
+                onCerrar = { mostrarBuscadorDeezer = false }
+            )
         }
     }
 }

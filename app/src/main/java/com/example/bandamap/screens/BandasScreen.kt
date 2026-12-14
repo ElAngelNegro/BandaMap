@@ -19,10 +19,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,27 +29,36 @@ import com.example.bandamap.components.BarraSuperior
 import com.example.bandamap.components.EncabezadoSeccion
 import com.example.bandamap.components.EstadoVacio
 import com.example.bandamap.components.FondoFijo
-import com.example.bandamap.model.DatosPrueba
+import com.example.bandamap.model.TipoPerfil
 import com.example.bandamap.viewmodel.BandasViewModel
-import androidx.compose.runtime.collectAsState
 
 @Composable
 fun BandasScreen(
     viewModel: BandasViewModel,
     onBandaClick: (Int) -> Unit,
     onAgregar: () -> Unit,
-    onVolver: () -> Unit
+    onVolver: () -> Unit,
+    onMostrarMensaje: (String) -> Unit
 ) {
     val busqueda by viewModel.busqueda.collectAsState()
     val uiState by viewModel.uiState.collectAsState()
+    val perfilActivo by viewModel.perfilActivo.collectAsState()
     val bandasFiltradas = uiState.bandas
+
+    val registrarBandaAccion = {
+        if (perfilActivo == TipoPerfil.BANDA) {
+            onAgregar()
+        } else {
+            onMostrarMensaje("Para registrar una banda, activa el perfil Banda en la pestaña Perfil")
+        }
+    }
 
     FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_3) {
         Scaffold(
-            topBar = { BarraSuperior("Bandas", onVolver) },
+            topBar = { BarraSuperior("Bandas", onVolver, rolActivo = perfilActivo.etiqueta) },
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             floatingActionButton = {
-                FloatingActionButton(onClick = onAgregar) {
+                FloatingActionButton(onClick = registrarBandaAccion) {
                     Icon(Icons.Default.Add, contentDescription = "Registrar banda")
                 }
             }

@@ -24,7 +24,7 @@ interface BandaDao {
     fun obtenerPorId(id: Int): Flow<Banda?>
 
     // CREATE
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertar(banda: Banda)
 
     // CREATE (varias a la vez, para los datos iniciales)

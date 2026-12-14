@@ -15,12 +15,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,18 +31,23 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.bandamap.components.FondoFijo
+import com.example.bandamap.model.Convocatoria
 import com.example.bandamap.ui.theme.BandaMapTheme
 import com.example.bandamap.ui.theme.BloodRed
 import com.example.bandamap.ui.theme.BoneWhite
+import com.example.bandamap.viewmodel.ConvocatoriasViewModel
 
 @Composable
 fun InicioScreen(
+    viewModel: ConvocatoriasViewModel,
     onCerrarSesion: () -> Unit
 ) {
+    val uiState by viewModel.uiState.collectAsState()
+    val convocatoriasRecientes = uiState.convocatorias.take(3)
+
     FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_6) {
         Scaffold(
             containerColor = Color.Transparent
@@ -57,14 +65,29 @@ fun InicioScreen(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "Próximas tocatas",
+                    text = "Próximas tocatas y convocatorias",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
 
-                TocataCard("Sur de Acero", "14 nov 2026 · 20:00", "Sala Horizonte · Santiago")
-                TocataCard("Puerto Ruido", "21 nov 2026 · 19:30", "Espacio Puerto · Valparaíso")
+                if (uiState.cargando) {
+                    CircularProgressIndicator(color = BloodRed, modifier = Modifier.align(Alignment.CenterHorizontally))
+                } else if (convocatoriasRecientes.isEmpty()) {
+                    Text(
+                        text = "Sin tocatas registradas aún en la escena.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.7f)
+                    )
+                } else {
+                    convocatoriasRecientes.forEach { convocatoria ->
+                        TocataCard(
+                            banda = convocatoria.titulo,
+                            fecha = if (convocatoria.fecha.isNotBlank()) convocatoria.fecha else "Fecha por confirmar",
+                            lugar = "${convocatoria.ciudad} · ${convocatoria.genero}"
+                        )
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -165,15 +188,5 @@ private fun TocataCard(banda: String, fecha: String, lugar: String) {
             Text(fecha, color = Color.DarkGray)
             Text(lugar, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
         }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-private fun InicioScreenPreview() {
-    BandaMapTheme(darkTheme = true) {
-        InicioScreen(
-            onCerrarSesion = {}
-        )
     }
 }

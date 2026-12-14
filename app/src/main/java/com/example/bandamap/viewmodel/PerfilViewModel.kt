@@ -65,6 +65,9 @@ class PerfilViewModel(
     fun usarComo(tipo: TipoPerfil) =
         ejecutar("Ahora usas BandaMap como ${tipo.etiqueta}") { repository.usarComo(tipo) }
 
+    fun guardarTemaVisual(tema: String) =
+        ejecutar("Estilo visual cambiado a $tema") { repository.guardarTemaVisual(tema) }
+
     // Ejecuta una acción en Firestore y deja un mensaje de éxito o de error
     private fun ejecutar(mensajeExito: String, accion: suspend () -> Unit) {
         viewModelScope.launch {

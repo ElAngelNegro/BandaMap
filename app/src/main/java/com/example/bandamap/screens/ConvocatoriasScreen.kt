@@ -69,7 +69,7 @@ fun ConvocatoriasScreen(
 
     FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_4) {
         Scaffold(
-            topBar = { BarraSuperior("Convocatorias", onVolver) },
+            topBar = { BarraSuperior("Convocatorias", onVolver, rolActivo = perfilActivo.etiqueta) },
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             floatingActionButton = {
                 FloatingActionButton(onClick = publicar) {

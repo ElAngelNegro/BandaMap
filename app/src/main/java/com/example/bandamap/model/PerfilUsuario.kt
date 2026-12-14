@@ -25,6 +25,7 @@ data class PerfilUsuario(
     val correo: String = "",
     val perfiles: List<String> = listOf(TipoPerfil.OYENTE.name),   // perfiles activados
     val perfilActivo: String = TipoPerfil.OYENTE.name,            // "Usando como"
+    val temaVisual: String = "METAL",                             // Tema musical seleccionado
     val creadoEn: Long = 0
 ) {
     @get:Exclude   // solo se usa dentro de la app: Firestore no lo guarda

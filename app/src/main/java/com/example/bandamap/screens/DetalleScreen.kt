@@ -18,9 +18,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -58,6 +61,7 @@ fun DetalleScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val banda = uiState.banda
+    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     var mostrarConfirmacion by remember { mutableStateOf(false) }
 
@@ -94,6 +98,19 @@ fun DetalleScreen(
                 onVolver = onVolver,
                 acciones = {
                     if (banda != null) {
+                        IconButton(onClick = {
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "¡Mira a ${banda.nombre} en BandaMap! 🎸\nGénero: ${banda.genero} · Ciudad: ${banda.ciudad}\n${banda.descripcion}\n\nEscúchalos en:\n${if (banda.spotify.isNotBlank()) "Spotify: ${banda.spotify}\n" else ""}${if (banda.instagram.isNotBlank()) "Instagram: ${banda.instagram}" else ""}"
+                                )
+                                type = "text/plain"
+                            }
+                            val shareIntent = Intent.createChooser(sendIntent, "Compartir banda")
+                            context.startActivity(shareIntent)
+                        }) {
+                            Icon(Icons.Default.Share, contentDescription = "Compartir banda")
+                        }
                         IconButton(onClick = { onEditar(banda.id) }) {
                             Icon(Icons.Default.Edit, contentDescription = "Editar banda")
                         }

@@ -10,11 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.bandamap.model.TipoPerfil
 import com.example.bandamap.ui.theme.*
+import com.example.bandamap.viewmodel.PerfilViewModel
 
 @Composable
 fun RoleSelectionScreen(
-    onRoleSelected: (String) -> Unit
+    viewModel: PerfilViewModel,
+    onContinuar: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -50,7 +53,11 @@ fun RoleSelectionScreen(
             RoleCard(
                 title = "OYENTE",
                 description = "Descubre bandas, sigue perfiles y encuentra tocatas cercanas.",
-                onClick = { onRoleSelected("OYENTE") }
+                onClick = {
+                    viewModel.activarPerfil(TipoPerfil.OYENTE)
+                    viewModel.usarComo(TipoPerfil.OYENTE)
+                    onContinuar()
+                }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -59,7 +66,11 @@ fun RoleSelectionScreen(
             RoleCard(
                 title = "BANDA",
                 description = "Perfil grupal, galería, redes sociales y postulación a convocatorias.",
-                onClick = { onRoleSelected("BANDA") }
+                onClick = {
+                    viewModel.activarPerfil(TipoPerfil.BANDA)
+                    viewModel.usarComo(TipoPerfil.BANDA)
+                    onContinuar()
+                }
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -68,7 +79,11 @@ fun RoleSelectionScreen(
             RoleCard(
                 title = "PRODUCTOR",
                 description = "Crea eventos, gestiona geolocalización y publica convocatorias.",
-                onClick = { onRoleSelected("PRODUCTOR") }
+                onClick = {
+                    viewModel.activarPerfil(TipoPerfil.PRODUCTOR)
+                    viewModel.usarComo(TipoPerfil.PRODUCTOR)
+                    onContinuar()
+                }
             )
         }
     }
@@ -79,7 +94,7 @@ fun RoleCard(title: String, description: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(8.dp), // Esquinas ligeramente rectas (estética industrial)
+        shape = RoundedCornerShape(8.dp),
         border = BorderStroke(1.dp, SteelBorder),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = AsphaltSurface,

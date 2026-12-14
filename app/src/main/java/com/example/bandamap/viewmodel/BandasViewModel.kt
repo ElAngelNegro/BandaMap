@@ -3,12 +3,16 @@ package com.example.bandamap.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bandamap.data.BandaRepository
+import com.example.bandamap.data.PerfilRepository
 import com.example.bandamap.model.Banda
+import com.example.bandamap.model.TipoPerfil
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -18,7 +22,16 @@ data class BandasUiState(
     val cargando: Boolean = true
 )
 
-class BandasViewModel(private val repository: BandaRepository) : ViewModel() {
+class BandasViewModel(
+    private val repository: BandaRepository,
+    perfilRepository: PerfilRepository
+) : ViewModel() {
+
+    // Perfil en uso ("Usando como"): decide si el usuario puede registrar bandas
+    val perfilActivo: StateFlow<TipoPerfil> = perfilRepository.observarPerfil()
+        .map { it.tipoActivo }
+        .catch { emit(TipoPerfil.OYENTE) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), TipoPerfil.OYENTE)
 
     // Texto del buscador (función propia: búsqueda por nombre, género o ciudad)
     private val _busqueda = MutableStateFlow("")

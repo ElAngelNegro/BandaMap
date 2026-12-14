@@ -50,6 +50,8 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.11.0")
     // GPS (ubicación) - Hito 3
     implementation("com.google.android.gms:play-services-location:21.3.0")
+    // WorkManager (notificaciones en segundo plano)
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
     // Room (base de datos local SQLite)
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")

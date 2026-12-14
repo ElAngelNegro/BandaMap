@@ -1,5 +1,6 @@
 package com.example.bandamap.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,13 +20,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.bandamap.ui.theme.BloodRed
+import com.example.bandamap.ui.theme.BoneWhite
+import com.example.bandamap.ui.theme.InkBackground
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BarraSuperior(
     titulo: String,
     onVolver: (() -> Unit)? = null,
-    // Botones a la derecha (ej: editar y eliminar). Si no hay, se muestra la etiqueta "BandaMap".
+    rolActivo: String? = null,
     acciones: (@Composable RowScope.() -> Unit)? = null
 ) {
     TopAppBar(
@@ -55,14 +59,15 @@ fun BarraSuperior(
             } else {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.15f),
+                    color = InkBackground,
+                    border = BorderStroke(1.dp, BloodRed),
                     modifier = Modifier.padding(end = 12.dp)
                 ) {
                     Text(
-                        text = "BandaMap",
+                        text = (rolActivo ?: "BandaMap").uppercase(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = BloodRed,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }

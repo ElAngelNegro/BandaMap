@@ -22,7 +22,7 @@ class BandaMapViewModelFactory(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
         return when {
             modelClass.isAssignableFrom(BandasViewModel::class.java) ->
-                BandasViewModel(repository) as T
+                BandasViewModel(repository, perfilRepository) as T
             modelClass.isAssignableFrom(DetalleViewModel::class.java) ->
                 DetalleViewModel(repository) as T
             modelClass.isAssignableFrom(RegistrarViewModel::class.java) ->
