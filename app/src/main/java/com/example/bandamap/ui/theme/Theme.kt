@@ -12,6 +12,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+fun getPrimaryColorForTheme(themeName: String?): Color {
+    return when (themeName) {
+        "POP" -> ThemePopPrimary
+        "ELECTRO" -> ThemeElectroPrimary
+        "RAP" -> ThemeRapPrimary
+        "REGGAETON" -> ThemeReggaetonPrimary
+        else -> ThemeMetalPrimary
+    }
+}
+
 private val DarkColorScheme = darkColorScheme(
     primary = BloodRed,
     onPrimary = BoneWhite,
@@ -62,17 +72,14 @@ private val LightColorScheme = lightColorScheme(
 fun BandaMapTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
+    temaVisual: String = "METAL",
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val primaryColor = getPrimaryColorForTheme(temaVisual)
+    val colorScheme = DarkColorScheme.copy(
+        primary = primaryColor,
+        primaryContainer = primaryColor.copy(alpha = 0.8f)
+    )
 
     MaterialTheme(
         colorScheme = colorScheme,

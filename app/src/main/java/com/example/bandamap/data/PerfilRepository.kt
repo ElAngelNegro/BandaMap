@@ -76,4 +76,11 @@ class PerfilRepository(
             coleccion.document(uid()).update("perfilActivo", tipo.name).await()
         }
     }
+
+    // Cambia el tema visual / estilo musical del perfil
+    suspend fun guardarTemaVisual(tema: String) {
+        withTimeout(5_000) {
+            coleccion.document(uid()).update("temaVisual", tema).await()
+        }
+    }
 }

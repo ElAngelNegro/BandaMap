@@ -6,6 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -57,41 +59,46 @@ fun AppNavigation() {
         }
     }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = Color.Transparent,
-        bottomBar = { com.example.bandamap.components.BarraNavegacionInferior(navController) },
-        modifier = Modifier.fillMaxSize()
-    ) { innerPadding ->
-        NavHost(
-            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
-            navController = navController,
-            startDestination = if (authViewModel.haySesionActiva()) Rutas.INICIO else Rutas.LOGIN,
-            enterTransition = {
-            slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(350, easing = FastOutSlowInEasing)
-            ) + fadeIn(animationSpec = tween(350))
-        },
-        exitTransition = {
-            slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.Start,
-                animationSpec = tween(350, easing = FastOutSlowInEasing)
-            ) + fadeOut(animationSpec = tween(250))
-        },
-        popEnterTransition = {
-            slideIntoContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(350, easing = FastOutSlowInEasing)
-            ) + fadeIn(animationSpec = tween(350))
-        },
-        popExitTransition = {
-            slideOutOfContainer(
-                towards = AnimatedContentTransitionScope.SlideDirection.End,
-                animationSpec = tween(350, easing = FastOutSlowInEasing)
-            ) + fadeOut(animationSpec = tween(250))
-        }
-    ) {
+    val perfilViewModel: com.example.bandamap.viewmodel.PerfilViewModel = viewModel(factory = factory)
+    val perfilState by perfilViewModel.uiState.collectAsState()
+    val temaActual = perfilState.perfil?.temaVisual ?: "METAL"
+
+    com.example.bandamap.ui.theme.BandaMapTheme(darkTheme = true, temaVisual = temaActual) {
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = Color.Transparent,
+            bottomBar = { com.example.bandamap.components.BarraNavegacionInferior(navController) },
+            modifier = Modifier.fillMaxSize()
+        ) { innerPadding ->
+            NavHost(
+                modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding()),
+                navController = navController,
+                startDestination = if (authViewModel.haySesionActiva()) Rutas.INICIO else Rutas.LOGIN,
+                enterTransition = {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = tween(350, easing = FastOutSlowInEasing)
+                ) + fadeIn(animationSpec = tween(350))
+            },
+            exitTransition = {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.Start,
+                    animationSpec = tween(350, easing = FastOutSlowInEasing)
+                ) + fadeOut(animationSpec = tween(250))
+            },
+            popEnterTransition = {
+                slideIntoContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(350, easing = FastOutSlowInEasing)
+                ) + fadeIn(animationSpec = tween(350))
+            },
+            popExitTransition = {
+                slideOutOfContainer(
+                    towards = AnimatedContentTransitionScope.SlideDirection.End,
+                    animationSpec = tween(350, easing = FastOutSlowInEasing)
+                ) + fadeOut(animationSpec = tween(250))
+            }
+        ) {
 
         composable(Rutas.LOGIN) {
             LoginScreen(
@@ -239,6 +246,7 @@ fun AppNavigation() {
                 onMostrarMensaje = mostrarMensaje
             )
         }
+    }
     }
     }
 }

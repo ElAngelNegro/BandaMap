@@ -149,6 +149,47 @@ fun SettingsScreen(
                         }
                     }
 
+                    // Bloque: Estilo Visual / Tema Musical
+                    SettingsSection(title = "ESTILO VISUAL / TEMA MUSICAL") {
+                        Text(
+                            text = "Personaliza el color de acento de la app según tu género favorito.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = AshGray
+                        )
+                        val temas = listOf(
+                            "METAL" to "Metal / Punk (Rojo)",
+                            "POP" to "Pop (Magenta)",
+                            "ELECTRO" to "Electro (Cian)",
+                            "RAP" to "Rap (Dorado)",
+                            "REGGAETON" to "Reggaeton (Púrpura)"
+                        )
+                        temas.forEach { (codigo, etiqueta) ->
+                            val seleccionado = perfil.temaVisual == codigo
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = etiqueta,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (seleccionado) BloodRed else BoneWhite,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (seleccionado) {
+                                    InsigniaPerfil(texto = "ACTIVO")
+                                } else {
+                                    OutlinedButton(
+                                        onClick = { viewModel.guardarTemaVisual(codigo) },
+                                        shape = RoundedCornerShape(6.dp),
+                                        border = BorderStroke(1.dp, SteelBorder)
+                                    ) {
+                                        Text("Elegir", color = BoneWhite)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     // 4. Bloque: Cuenta
                     SettingsSection(title = "CUENTA") {
                         Text(text = "Correo: $currentEmail", style = MaterialTheme.typography.bodyMedium, color = AshGray)
