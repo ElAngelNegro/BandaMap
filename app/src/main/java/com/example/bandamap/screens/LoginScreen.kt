@@ -144,6 +144,19 @@ fun LoginScreen(
                 }
             }
 
+            val context = androidx.compose.ui.platform.LocalContext.current
+            androidx.compose.material3.OutlinedButton(
+                onClick = { viewModel.iniciarSesionConGoogle(context) },
+                enabled = !uiState.cargando,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.ui.graphics.Color.White)
+            ) {
+                Text("Continuar con Google (Gmail)", color = androidx.compose.ui.graphics.Color.White)
+            }
+
             TextButton(onClick = onIrARegistro) {
                 Text("¿No tienes cuenta? Regístrate")
             }

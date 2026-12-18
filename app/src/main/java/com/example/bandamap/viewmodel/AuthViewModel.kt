@@ -1,16 +1,24 @@
 package com.example.bandamap.viewmodel
 
+import android.content.Context
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 // Maneja todo lo relacionado con Firebase Authentication:
 // registro, inicio de sesión, sesión activa y cierre de sesión.
@@ -23,15 +31,13 @@ class AuthViewModel(
 
     // ---- Sesión ----
 
-    // Aquí se determina si el usuario está autenticado.
-    // Firebase guarda la sesión en el celular, así que sigue activa al reabrir la app.
     fun haySesionActiva(): Boolean = auth.currentUser != null
 
     fun correoUsuario(): String = auth.currentUser?.email ?: ""
 
     fun cerrarSesion() {
         auth.signOut()
-        _uiState.value = AuthUiState()   // limpia el formulario y el estado
+        _uiState.value = AuthUiState()
     }
 
     // ---- Campos del formulario ----
@@ -40,7 +46,6 @@ class AuthViewModel(
     fun onPasswordChange(valor: String) = _uiState.update { it.copy(password = valor, error = null) }
     fun onConfirmarChange(valor: String) = _uiState.update { it.copy(confirmarPassword = valor, error = null) }
 
-    // Se llama al cambiar entre Login y Registro
     fun limpiarFormulario() {
         _uiState.value = AuthUiState(email = _uiState.value.email)
     }
@@ -70,7 +75,6 @@ class AuthViewModel(
         _uiState.update { it.copy(cargando = true, error = null) }
         auth.createUserWithEmailAndPassword(estado.email.trim(), estado.password)
             .addOnSuccessListener {
-                // Firebase deja la sesión iniciada automáticamente después de registrar
                 _uiState.update { it.copy(cargando = false, autenticado = true) }
             }
             .addOnFailureListener { e ->
@@ -78,7 +82,55 @@ class AuthViewModel(
             }
     }
 
-    // Convierte los errores de Firebase en mensajes claros en español
+    // Inicio de sesión con Google usando Credential Manager API (OAuth / Gmail)
+    fun iniciarSesionConGoogle(context: Context) {
+        _uiState.update { it.copy(cargando = true, error = null) }
+        viewModelScope.launch {
+            try {
+                // Nota: Asegúrate de configurar tu Web Client ID de Firebase Console en producción
+                val serverClientId = "1035640129839-placeholder.apps.googleusercontent.com"
+
+                val googleIdOption = GetGoogleIdOption.Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(serverClientId)
+                    .setAutoSelectEnabled(false)
+                    .build()
+
+                val request = GetCredentialRequest.Builder()
+                    .addCredentialOption(googleIdOption)
+                    .build()
+
+                val credentialManager = CredentialManager.create(context)
+                val result = credentialManager.getCredential(context, request)
+                val credential = result.credential
+
+                if (credential is androidx.credentials.CustomCredential &&
+                    credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+                ) {
+                    val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
+                    val firebaseCredential = GoogleAuthProvider.getCredential(googleIdTokenCredential.idToken, null)
+
+                    auth.signInWithCredential(firebaseCredential)
+                        .addOnSuccessListener {
+                            _uiState.update { it.copy(cargando = false, autenticado = true) }
+                        }
+                        .addOnFailureListener { e ->
+                            _uiState.update { it.copy(cargando = false, error = traducirError(e)) }
+                        }
+                } else {
+                    _uiState.update { it.copy(cargando = false, error = "No se pudo obtener credenciales de Google") }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        cargando = false,
+                        error = "Google Sign-In: ${e.localizedMessage ?: "Configura tu Web Client ID en Firebase"}"
+                    )
+                }
+            }
+        }
+    }
+
     private fun traducirError(e: Exception): String = when (e) {
         is FirebaseAuthWeakPasswordException -> "La contraseña es muy débil (mínimo 6 caracteres)"
         is FirebaseAuthUserCollisionException -> "Ya existe una cuenta con ese correo"
