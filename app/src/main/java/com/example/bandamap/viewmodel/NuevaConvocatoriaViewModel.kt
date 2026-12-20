@@ -188,7 +188,8 @@ class NuevaConvocatoriaViewModel(
                     deezerId = id,
                     nombre = artista.name.orEmpty(),
                     foto = artista.foto.orEmpty(),
-                    fans = artista.fans ?: 0
+                    fans = artista.fans ?: 0,
+                    link = artista.link.orEmpty()
                 )
             )
         }

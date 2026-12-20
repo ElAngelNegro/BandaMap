@@ -24,7 +24,8 @@ data class ArtistaDeezer(
     val name: String? = null,
     @SerializedName("picture_medium") val foto: String? = null,
     @SerializedName("nb_fan") val fans: Int? = null,
-    @SerializedName("nb_album") val albumes: Int? = null
+    @SerializedName("nb_album") val albumes: Int? = null,
+    val link: String? = null
 )
 
 data class ErrorDeezer(
@@ -40,4 +41,30 @@ interface DeezerApi {
         @Query("q") consulta: String,
         @Query("limit") limite: Int = 15
     ): RespuestaBusquedaDeezer
+
+    // GET https://api.deezer.com/search/track?q=<texto>&limit=15
+    @GET("search/track")
+    suspend fun buscarTracks(
+        @Query("q") consulta: String,
+        @Query("limit") limite: Int = 15
+    ): RespuestaBusquedaTracks
 }
+
+data class RespuestaBusquedaTracks(
+    val data: List<TrackDeezer>? = null,
+    val total: Int? = null,
+    val error: ErrorDeezer? = null
+)
+
+data class TrackDeezer(
+    val id: Long? = null,
+    val title: String? = null,
+    val preview: String? = null, // URL MP3 de 30 segundos
+    val artist: ArtistaDeezer? = null,
+    val album: AlbumDeezer? = null
+)
+
+data class AlbumDeezer(
+    val title: String? = null,
+    @SerializedName("cover_medium") val cover: String? = null
+)

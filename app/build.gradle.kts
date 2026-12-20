@@ -44,6 +44,8 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     // Cloud Firestore (base de datos en la nube) - Hito 3
     implementation("com.google.firebase:firebase-firestore")
+    // Firebase Cloud Messaging (Notificaciones Push FCM) - Hito 3
+    implementation("com.google.firebase:firebase-messaging")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2")
     // API externa MusicBrainz (Retrofit + Gson) - Hito 3
     implementation("com.squareup.retrofit2:retrofit:2.11.0")
@@ -52,6 +54,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-location:21.3.0")
     // WorkManager (notificaciones en segundo plano)
     implementation("androidx.work:work-runtime-ktx:2.12.0")
+    // Media3 ExoPlayer (Reproductor de audio para Deezer Previews)
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
     // Credential Manager (Google Sign-In / OAuth)
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")

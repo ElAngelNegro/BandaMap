@@ -87,8 +87,7 @@ class AuthViewModel(
         _uiState.update { it.copy(cargando = true, error = null) }
         viewModelScope.launch {
             try {
-                // Nota: Asegúrate de configurar tu Web Client ID de Firebase Console en producción
-                val serverClientId = "1035640129839-placeholder.apps.googleusercontent.com"
+                val serverClientId = context.getString(com.example.bandamap.R.string.default_web_client_id)
 
                 val googleIdOption = GetGoogleIdOption.Builder()
                     .setFilterByAuthorizedAccounts(false)
