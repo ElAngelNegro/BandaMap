@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.bandamap.components.ConvocatoriaCard
 import com.example.bandamap.components.FondoFijo
 import com.example.bandamap.model.Convocatoria
 import com.example.bandamap.ui.theme.BandaMapTheme
@@ -81,10 +82,10 @@ fun InicioScreen(
                     )
                 } else {
                     convocatoriasRecientes.forEach { convocatoria ->
-                        TocataCard(
-                            banda = convocatoria.titulo,
-                            fecha = if (convocatoria.fecha.isNotBlank()) convocatoria.fecha else "Fecha por confirmar",
-                            lugar = "${convocatoria.ciudad} · ${convocatoria.genero}"
+                        ConvocatoriaCard(
+                            convocatoria = convocatoria,
+                            onPostular = { viewModel.seleccionarConvocatoria(convocatoria) },
+                            esPropia = convocatoria.ownerUid == viewModel.uidActual
                         )
                     }
                 }
@@ -171,22 +172,5 @@ private fun HeroTitulo() {
             color = Color.White.copy(alpha = 0.85f),
             lineHeight = 20.sp
         )
-    }
-}
-
-@Composable
-private fun TocataCard(banda: String, fecha: String, lugar: String) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        )
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(banda, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.Black)
-            Text(fecha, color = Color.DarkGray)
-            Text(lugar, style = MaterialTheme.typography.bodySmall, color = Color.Gray)
-        }
     }
 }

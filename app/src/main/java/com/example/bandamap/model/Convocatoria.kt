@@ -27,5 +27,6 @@ data class BandaConfirmada(
     val deezerId: Long = 0,
     val nombre: String = "",
     val foto: String = "",
-    val fans: Int = 0
+    val fans: Int = 0,
+    val link: String = ""
 )

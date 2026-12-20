@@ -48,7 +48,8 @@ class RegistrarViewModel(private val repository: BandaRepository) : ViewModel() 
                 nombre = artista.name.orEmpty(),
                 genero = if (it.genero.isBlank()) "Rock" else it.genero,
                 ciudad = if (it.ciudad.isBlank()) "Santiago" else it.ciudad,
-                descripcion = "Banda en Deezer con ${artista.fans ?: 0} seguidores y ${artista.albumes ?: 0} álbumes producidos."
+                descripcion = "Banda en Deezer con ${artista.fans ?: 0} seguidores y ${artista.albumes ?: 0} álbumes producidos.",
+                spotify = artista.link.orEmpty()
             )
         }
     }

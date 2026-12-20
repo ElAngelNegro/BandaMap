@@ -12,7 +12,20 @@
           "package_name": "com.example.bandamap"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "1035640129839-t7ir95a5jan785db6rji459lke8r1jka.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.bandamap",
+            "certificate_hash": "cfd61de9bfba84b1bc89f699fe72f23c1f63b864"
+          }
+        },
+        {
+          "client_id": "1035640129839-22m5q21epbup2j9vpv8bvjiqc33h8g0a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyAU9dE3laP-9a_FGh3T6i-P7ltkcPg8sCM"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1035640129839-22m5q21epbup2j9vpv8bvjiqc33h8g0a.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

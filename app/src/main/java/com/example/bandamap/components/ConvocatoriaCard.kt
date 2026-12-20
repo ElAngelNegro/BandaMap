@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.layout.width
@@ -22,8 +23,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -39,9 +46,18 @@ fun ConvocatoriaCard(
     onEliminar: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    var mostrarCartel by remember { mutableStateOf(false) }
+
+    if (mostrarCartel) {
+        GeneradorCartelDialog(convocatoria = convocatoria, onCerrar = { mostrarCartel = false })
+    }
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .semantics {
+                contentDescription = "Convocatoria ${convocatoria.titulo}, género ${convocatoria.genero}, ciudad ${convocatoria.ciudad}, fecha ${convocatoria.fecha}"
+            },
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -52,6 +68,9 @@ fun ConvocatoriaCard(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f)
                 )
+                IconButton(onClick = { mostrarCartel = true }) {
+                    Icon(Icons.Default.Star, contentDescription = "Ver Flyer del Evento", tint = MaterialTheme.colorScheme.primary)
+                }
                 // Editar y eliminar: solo el dueño de la convocatoria los ve
                 if (esPropia) {
                     IconButton(onClick = onEditar) {
@@ -111,7 +130,7 @@ fun ConvocatoriaCard(
                         // Sin navegador ni Maps instalado: no hacemos nada (evita que la app se cierre)
                     }
                 }) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null)
+                    Icon(Icons.Default.LocationOn, contentDescription = "Ubicación en mapa")
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Cómo llegar")
                 }

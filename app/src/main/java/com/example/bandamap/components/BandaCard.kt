@@ -24,6 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import com.example.bandamap.model.Banda
 
 @Composable
@@ -35,17 +41,32 @@ fun BandaCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics {
+                contentDescription = "Banda ${banda.nombre}, género ${banda.genero}, ciudad ${banda.ciudad}"
+            }
             .clickable { onClick() }
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .background(Color.LightGray)
-            )
+            if (banda.imagenUrl.isNotBlank()) {
+                AsyncImage(
+                    model = banda.imagenUrl,
+                    contentDescription = "Foto de ${banda.nombre}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(Color.LightGray)
+                )
+            }
             Spacer(modifier = Modifier.width(16.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(banda.nombre, style = MaterialTheme.typography.titleMedium)
