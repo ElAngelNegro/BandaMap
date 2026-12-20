@@ -138,6 +138,15 @@ fun AppNavigation() {
         composable(Rutas.INICIO) {
             InicioScreen(
                 viewModel = viewModel(factory = factory),
+                onEditarConvocatoria = { id -> navController.navigate(Rutas.editarConvocatoria(id)) },
+                onIrAConvocatorias = {
+                    // Igual que la barra inferior: cambia a la pestaña Convocatorias
+                    navController.navigate(Rutas.CONVOCATORIAS) {
+                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                },
                 onCerrarSesion = {
                     authViewModel.cerrarSesion()
                     navController.navigate(Rutas.LOGIN) {

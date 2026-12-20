@@ -116,14 +116,27 @@ fun ConvocatoriaCard(
                 )
             }
 
-            // "Cómo llegar": solo si la convocatoria tiene coordenadas del GPS.
+            // "Cómo llegar": usa las coordenadas del GPS si existen; si no, la dirección escrita.
             // Abre Google Maps con un enlace (no necesita API de pago).
-            if (convocatoria.latitud != null && convocatoria.longitud != null) {
+            val tieneGps = convocatoria.latitud != null && convocatoria.longitud != null
+            val tieneDireccion = convocatoria.direccion.isNotBlank()
+            if (tieneDireccion) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "📍 ${convocatoria.direccion}",
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+            if (tieneGps || tieneDireccion) {
                 val uriHandler = LocalUriHandler.current
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedButton(onClick = {
-                    val url = "https://www.google.com/maps/search/?api=1&query=" +
+                    val destino = if (tieneGps) {
                         "${convocatoria.latitud},${convocatoria.longitud}"
+                    } else {
+                        android.net.Uri.encode(convocatoria.direccion)
+                    }
+                    val url = "https://www.google.com/maps/search/?api=1&query=$destino"
                     try {
                         uriHandler.openUri(url)
                     } catch (e: Exception) {

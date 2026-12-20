@@ -190,6 +190,9 @@ fun SettingsScreen(
                         }
                     }
 
+                    // Bloque: Token FCM (para la prueba desde la consola)
+                    com.example.bandamap.components.SeccionTokenFcm()
+
                     // 4. Bloque: Cuenta
                     SettingsSection(title = "CUENTA") {
                         Text(text = "Correo: $currentEmail", style = MaterialTheme.typography.bodyMedium, color = AshGray)

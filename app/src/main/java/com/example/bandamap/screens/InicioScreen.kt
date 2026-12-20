@@ -12,7 +12,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import android.widget.Toast
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,10 +51,35 @@ import com.example.bandamap.viewmodel.ConvocatoriasViewModel
 @Composable
 fun InicioScreen(
     viewModel: ConvocatoriasViewModel,
-    onCerrarSesion: () -> Unit
+    onCerrarSesion: () -> Unit,
+    onEditarConvocatoria: (String) -> Unit = {},
+    onIrAConvocatorias: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val convocatoriasRecientes = uiState.convocatorias.take(3)
+    val context = LocalContext.current
+    // Convocatoria que el usuario quiere eliminar (muestra el diálogo de confirmación)
+    var porEliminar by remember { mutableStateOf<Convocatoria?>(null) }
+
+    // Confirmación antes de eliminar (igual que en la pestaña Convocatorias)
+    porEliminar?.let { convocatoria ->
+        AlertDialog(
+            onDismissRequest = { porEliminar = null },
+            title = { Text("¿Eliminar convocatoria?") },
+            text = { Text("Se eliminará \"${convocatoria.titulo}\". Esta acción no se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.eliminar(convocatoria) { mensaje ->
+                        Toast.makeText(context, mensaje, Toast.LENGTH_SHORT).show()
+                    }
+                    porEliminar = null
+                }) { Text("Eliminar", color = BloodRed) }
+            },
+            dismissButton = {
+                TextButton(onClick = { porEliminar = null }) { Text("Cancelar") }
+            }
+        )
+    }
 
     FondoFijo(imagen = com.example.bandamap.R.drawable.fondo_6) {
         Scaffold(
@@ -84,8 +116,11 @@ fun InicioScreen(
                     convocatoriasRecientes.forEach { convocatoria ->
                         ConvocatoriaCard(
                             convocatoria = convocatoria,
-                            onPostular = { viewModel.seleccionarConvocatoria(convocatoria) },
-                            esPropia = convocatoria.ownerUid == viewModel.uidActual
+                            // Postular se hace en la pestaña Convocatorias (ahí se elige la banda)
+                            onPostular = onIrAConvocatorias,
+                            esPropia = convocatoria.ownerUid == viewModel.uidActual,
+                            onEditar = { onEditarConvocatoria(convocatoria.id) },
+                            onEliminar = { porEliminar = convocatoria }
                         )
                     }
                 }

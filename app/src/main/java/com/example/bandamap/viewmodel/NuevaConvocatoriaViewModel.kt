@@ -27,7 +27,8 @@ data class NuevaConvocatoriaFormState(
     val guardando: Boolean = false,     // muestra "Guardando..." y bloquea el botón
     val guardado: Boolean = false,      // cuando es true, la pantalla vuelve atrás
     val error: String? = null,          // mensaje si Firestore falló
-    // --- GPS (Hito 3) ---
+    // --- Ubicación del recinto: dirección escrita o GPS ---
+    val direccion: String = "",
     val latitud: Double? = null,
     val longitud: Double? = null,
     val obteniendoUbicacion: Boolean = false,   // muestra la ruedita mientras el GPS responde
@@ -69,6 +70,7 @@ class NuevaConvocatoriaViewModel(
     fun onCiudadChange(valor: String) = _formState.update { it.copy(ciudad = valor) }
     fun onCuposChange(valor: String) = _formState.update { it.copy(cupos = valor) }
     fun onDescripcionChange(valor: String) = _formState.update { it.copy(descripcion = valor) }
+    fun onDireccionChange(valor: String) = _formState.update { it.copy(direccion = valor) }
     fun limpiarError() = _formState.update { it.copy(error = null) }
 
     // Modo editar: trae la convocatoria desde Firestore y rellena el formulario
@@ -82,6 +84,7 @@ class NuevaConvocatoriaViewModel(
                     it.copy(
                         titulo = c.titulo, genero = c.genero, fecha = c.fecha,
                         ciudad = c.ciudad, cupos = c.cupos.toString(), descripcion = c.descripcion,
+                        direccion = c.direccion,
                         latitud = c.latitud, longitud = c.longitud,
                         bandasConfirmadas = c.bandasConfirmadas
                     )
@@ -112,6 +115,7 @@ class NuevaConvocatoriaViewModel(
                     ciudad = estado.ciudad.trim(),
                     cupos = estado.cuposNumero ?: 1,
                     descripcion = estado.descripcion.trim(),
+                    direccion = estado.direccion.trim(),   // dirección escrita (o vacía)
                     latitud = estado.latitud,       // coordenadas del GPS (o null si no se usó)
                     longitud = estado.longitud,
                     bandasConfirmadas = estado.bandasConfirmadas   // bandas elegidas con la API

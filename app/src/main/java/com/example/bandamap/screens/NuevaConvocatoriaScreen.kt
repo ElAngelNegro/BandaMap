@@ -213,6 +213,7 @@ fun NuevaConvocatoriaScreen(
                 // Ubicación del local con el GPS (opcional)
                 SeccionUbicacion(
                     estado = formState,
+                    onDireccionChange = viewModel::onDireccionChange,
                     onUsarUbicacion = {
                         if (viewModel.tienePermisoUbicacion()) {
                             viewModel.obtenerUbicacion()
@@ -301,10 +302,11 @@ private fun CampoFormularioIcono(
     )
 }
 
-// Tarjeta con el botón del GPS, las coordenadas obtenidas y los avisos
+// Tarjeta de ubicación del recinto: dirección escrita (a distancia) o GPS (en el local)
 @Composable
 private fun SeccionUbicacion(
     estado: NuevaConvocatoriaFormState,
+    onDireccionChange: (String) -> Unit,
     onUsarUbicacion: () -> Unit,
     onQuitar: () -> Unit,
     onActivarUbicacion: () -> Unit
@@ -319,10 +321,33 @@ private fun SeccionUbicacion(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("Ubicación del local (opcional)", style = MaterialTheme.typography.titleMedium)
+            Text("Ubicación del recinto (opcional)", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Úsala estando en el local: así las bandas podrán abrir \"Cómo llegar\" en Google Maps.",
+                "Escribe la dirección del recinto o, si estás en el lugar, usa el GPS. " +
+                    "Así las bandas podrán abrir \"Cómo llegar\" en Google Maps.",
                 style = MaterialTheme.typography.bodySmall
+            )
+
+            // Opción 1: dirección escrita (para acuerdos a distancia)
+            OutlinedTextField(
+                value = estado.direccion,
+                onValueChange = onDireccionChange,
+                label = { Text("Dirección del recinto") },
+                placeholder = { Text("Ej: Av. Brasil 2950, Valparaíso") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Sentences,
+                    imeAction = ImeAction.Done
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // Opción 2: GPS (si el productor está en el local)
+            Text(
+                "— o si estás en el lugar —",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
             )
 
             if (estado.tieneUbicacion) {
